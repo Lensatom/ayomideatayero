@@ -3,13 +3,38 @@ import { CHAT_MAX_INPUT_CHARS, type ChatMessage } from "../_helpers";
 
 const newId = () => crypto.randomUUID();
 
-/** Conversation state for the "Ask me anything" box, and sending to /api/chat. */
-export function useChat(greeting: string) {
-  const [messages, setMessages] = useState<ChatMessage[]>([{ id: "greeting", role: "assistant", text: greeting }]);
+/**
+ * Conversation state for the chat, and sending to /api/chat.
+ * `initial` messages and `sendScripted` exchanges are UI-only: they are shown but never sent to the API.
+ */
+export function useChat(initial: ChatMessage[]) {
+  const [messages, setMessages] = useState<ChatMessage[]>(initial);
+  const [localIds] = useState(() => new Set(initial.map((m) => m.id)));
   const [pending, setPending] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      abortRef.current?.abort();
+      clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  /** Adds a question with a pre-written reply (id `answerId`) after a short "typing" pause, without the API. */
+  function sendScripted(question: string, answerId: string) {
+    if (pending) return;
+    const q: ChatMessage = { id: newId(), role: "user", text: question };
+    localIds.add(q.id);
+    localIds.add(answerId);
+    setMessages((current) => [...current, q]);
+    setPending(true);
+    timerRef.current = setTimeout(() => {
+      setMessages((current) => [...current, { id: answerId, role: "assistant", text: "" }]);
+      setPending(false);
+    }, 900);
+  }
 
   async function send(raw: string) {
     const text = raw.trim().slice(0, CHAT_MAX_INPUT_CHARS);
@@ -26,8 +51,7 @@ export function useChat(greeting: string) {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // The greeting is UI-only, so it isn't sent.
-        body: JSON.stringify({ messages: history.filter((m) => m.id !== "greeting") }),
+        body: JSON.stringify({ messages: history.filter((m) => !localIds.has(m.id)) }),
         signal: controller.signal,
       });
       const data: { reply?: string; error?: string } = await res.json().catch(() => ({}));
@@ -41,5 +65,5 @@ export function useChat(greeting: string) {
     setPending(false);
   }
 
-  return { messages, pending, send };
+  return { messages, pending, send, sendScripted };
 }

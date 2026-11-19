@@ -1,12 +1,24 @@
 import { SectionTitle } from "@/app/_components/ui/sectionTitle";
-import { ChatBox, ReadMore } from "../_components";
+import { ChatBox } from "../_components";
 
-// Draft essay in Ayomide's voice — edit freely.
+// The chat's opening answer to "Who is Ayomide Atayero?" — edit freely.
+const ABOUT = [
+  <>
+    Ayomide Atayero is a fullstack software engineer. Ayomide builds fast, accessible interfaces and the reliable
+    systems behind them, from pixel-perfect React frontends to well-tested APIs and databases that scale.
+  </>,
+  <>
+    Ayomide cares about clean code, good developer experience, and shipping things people enjoy using. Ask me
+    anything else about Ayomide below.
+  </>,
+];
+
+// The scripted answer to "How does Ayomide use AI?", in Ayomide's voice — edit freely.
 const PARAGRAPHS = [
   <>
-    In 1986, Fred Brooks wrote an essay called <em>No Silver Bullet</em>. His argument was that software has two
-    kinds of difficulty. <strong>Accidental complexity</strong> comes from our tools: syntax, boilerplate, build
-    configs, remembering which argument goes first. <strong>Essential complexity</strong> comes from the problem
+    In 1986, Fred Brooks wrote an essay called No Silver Bullet. His argument was that software has two
+    kinds of difficulty. Accidental complexity comes from our tools: syntax, boilerplate, build
+    configs, remembering which argument goes first. Essential complexity comes from the problem
     itself: what the system should do, how its parts fit together, and what happens when the real world doesn&apos;t
     behave.
   </>,
@@ -35,22 +47,15 @@ const PARAGRAPHS = [
 
 export function HowIUseAI() {
   return (
-    // Exactly one viewport tall on desktop; the essay is clipped behind "Read more..." and the section grows once it's expanded.
-    <section id="ai" className="relative bg-blue text-ink lg:h-svh lg:has-[[data-expanded]]:h-auto">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 md:py-28 lg:h-full lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-16">
-        <article className="flex min-h-0 max-w-prose flex-col">
-          <SectionTitle tone="paper">How I use AI</SectionTitle>
-          <ReadMore className="mt-8 max-h-[55svh] lg:max-h-none lg:flex-1" fadeClass="from-blue">
-            <div className="space-y-5 text-lg leading-relaxed text-ink">
-              {PARAGRAPHS.map((p, i) => (
-                <p key={i}>{p}</p>
-              ))}
-            </div>
-          </ReadMore>
-        </article>
+    <section id="ai" className="relative flex min-h-svh items-center bg-blue text-ink box-content py-12">
+      <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 md:py-18 lg:px-8">
+        <SectionTitle className="text-center">About me</SectionTitle>
 
-        <div>
-          <ChatBox />
+        <div className="mx-auto mt-16 max-w-3xl">
+          <ChatBox
+            intro={{ question: "Who is Ayomide Atayero?", answer: ABOUT }}
+            scripted={{ "How does Ayomide use AI?": PARAGRAPHS }}
+          />
         </div>
       </div>
     </section>

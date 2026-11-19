@@ -2,65 +2,90 @@
 
 import { useEffect, useRef, useState } from "react";
 
+/** Characters shown before a plain-text reply is cut behind "Read more...". */
+const PREVIEW_CHARS = 320;
+
 /**
- * Clips its children to whatever height the parent layout gives it (`className` sets that) and, only when the
- * content doesn't fit, fades the bottom edge and shows a "Read more..." toggle that expands it in place.
- * Sets `data-expanded` on itself so ancestors can relax their own height with `has-[[data-expanded]]:`.
+ * Splits a plain-text reply into paragraphs and, if it's longer than `budget` characters, a shorter preview
+ * cut at a word boundary. `preview` is null when the whole text already fits.
+ */
+export function splitPreview(text: string, budget = PREVIEW_CHARS) {
+  const full = text.split(/\n{2,}/).filter((p) => p.trim());
+  if (text.length <= budget) return { full, preview: null };
+
+  const preview: string[] = [];
+  let left = budget;
+  for (const p of full) {
+    if (p.length <= left) {
+      preview.push(p);
+      left -= p.length;
+      continue;
+    }
+    const cut = p.slice(0, left).replace(/\s+\S*$/, "");
+    if (cut) preview.push(`${cut}…`);
+    break;
+  }
+  return { full, preview };
+}
+
+const toggleClass = "cursor-pointer font-bold hover:underline";
+
+/**
+ * Shows `preview` with a bold inline "Read more..." after its last word; clicking swaps in `full`, ending with
+ * "See less". The height eases between the two. With no `preview`, `full` is shown as is.
  */
 export default function ReadMore({
-  children,
-  className = "",
-  fadeClass = "from-paper",
+  full,
+  preview,
+  className = "space-y-3",
 }: {
-  children: React.ReactNode;
-  /** Height constraints for the collapsed state, e.g. "max-h-[50svh] lg:max-h-none lg:flex-1". */
+  full: React.ReactNode[];
+  preview: React.ReactNode[] | null;
+  /** Classes for the paragraph stack (spacing etc.). */
   className?: string;
-  /** Tailwind `from-*` class matching the background, for the bottom fade. */
-  fadeClass?: string;
 }) {
-  const clipRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(false);
-  const [overflowing, setOverflowing] = useState(false);
+  const [open, setOpen] = useState(false);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+  const hasPreview = preview !== null;
 
+  // Track the content's height so the wrapper can transition to it whenever the shown text changes.
   useEffect(() => {
-    const clip = clipRef.current;
-    const content = contentRef.current;
-    if (!clip || !content || expanded) return;
-    const measure = () => setOverflowing(content.scrollHeight > clip.clientHeight + 1);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(clip);
-    ro.observe(content);
+    const el = innerRef.current;
+    if (!el || !hasPreview) return;
+    const ro = new ResizeObserver(() => setHeight(el.offsetHeight));
+    ro.observe(el);
     return () => ro.disconnect();
-  }, [expanded]);
+  }, [hasPreview]);
 
-  const collapse = () => {
-    setExpanded(false);
-    clipRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  };
+  const shown = preview && !open ? preview : full;
+
+  const paragraphs = (
+    <div ref={innerRef} className={className}>
+      {shown.map((p, i) => (
+        <p key={i} className="whitespace-pre-wrap break-words">
+          {p}
+          {preview && i === shown.length - 1 && (
+            <>
+              {" "}
+              <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className={toggleClass}>
+                {open ? "See less" : "Read more..."}
+              </button>
+            </>
+          )}
+        </p>
+      ))}
+    </div>
+  );
+
+  if (!preview) return paragraphs;
 
   return (
-    <div data-expanded={expanded || undefined} className={`flex min-h-0 flex-col ${expanded ? "" : className}`}>
-      <div ref={clipRef} className={`relative min-h-0 flex-1 ${expanded ? "" : "overflow-hidden"}`}>
-        <div ref={contentRef}>{children}</div>
-        {!expanded && overflowing && (
-          <div
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t ${fadeClass} to-transparent`}
-            aria-hidden
-          />
-        )}
-      </div>
-      {(overflowing || expanded) && (
-        <button
-          type="button"
-          onClick={expanded ? collapse : () => setExpanded(true)}
-          aria-expanded={expanded}
-          className="mt-4 cursor-pointer self-start font-mono text-sm font-bold underline decoration-2 underline-offset-4 hover:text-paper"
-        >
-          {expanded ? "Show less" : "Read more..."}
-        </button>
-      )}
+    <div
+      className="overflow-hidden transition-[height] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+      style={{ height }}
+    >
+      {paragraphs}
     </div>
   );
 }
