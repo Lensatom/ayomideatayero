@@ -1,5 +1,5 @@
 import { SectionTitle } from "@/app/_components/ui/sectionTitle";
-import { ChatBox } from "../_components";
+import { ChatBox, ReadMore } from "../_components";
 
 // Draft essay in Ayomide's voice — edit freely.
 const PARAGRAPHS = [
@@ -35,18 +35,21 @@ const PARAGRAPHS = [
 
 export function HowIUseAI() {
   return (
-    <section id="ai" className="relative bg-blue text-ink">
-      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:px-8">
-        <article className="max-w-prose">
+    // Exactly one viewport tall on desktop; the essay is clipped behind "Read more..." and the section grows once it's expanded.
+    <section id="ai" className="relative bg-blue text-ink lg:h-svh lg:has-[[data-expanded]]:h-auto">
+      <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 md:py-28 lg:h-full lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[minmax(0,1fr)] lg:gap-16 lg:px-8 lg:py-16">
+        <article className="flex min-h-0 max-w-prose flex-col">
           <SectionTitle tone="paper">How I use AI</SectionTitle>
-          <div className="mt-8 space-y-5 text-lg leading-relaxed text-ink">
-            {PARAGRAPHS.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
+          <ReadMore className="mt-8 max-h-[55svh] lg:max-h-none lg:flex-1" fadeClass="from-blue">
+            <div className="space-y-5 text-lg leading-relaxed text-ink">
+              {PARAGRAPHS.map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </ReadMore>
         </article>
 
-        <div className="lg:sticky lg:top-8 lg:self-start">
+        <div>
           <ChatBox />
         </div>
       </div>

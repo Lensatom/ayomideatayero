@@ -3,3 +3,4 @@ export { default as BallCourt } from "./ballCourt";
 export { default as BucketTally } from "./bucketTally";
 export { default as ChatBox } from "./chatBox";
 export { default as ProjectShowcase } from "./projectShowcase";
+export { default as ReadMore } from "./readMore";
