@@ -1,0 +1,27 @@
+export type Tech = { name: string; bg: string; logo?: string; label?: string };
+
+export const TECH: Tech[] = [
+  { name: "TypeScript", logo: "typescript", bg: "#3178C6" },
+  { name: "JavaScript", logo: "javascript", bg: "#F7DF1E" },
+  { name: "React", logo: "react", bg: "#20232A" },
+  { name: "Next.js", logo: "nextdotjs", bg: "#000000" },
+  { name: "Node.js", logo: "nodedotjs", bg: "#5FA04E" },
+  { name: "Express", logo: "express", bg: "#FFFFFF" },
+  { name: "NestJS", logo: "nestjs", bg: "#E0234E" },
+  { name: "PostgreSQL", logo: "postgresql", bg: "#4169E1" },
+  { name: "SQL", label: "SQL", bg: "#5B7CFF" },
+  { name: "AWS", logo: "aws", bg: "#232F3E" },
+  { name: "Azure", logo: "azure", bg: "#0078D4" },
+  { name: "Tailwind CSS", logo: "tailwindcss", bg: "#06B6D4" },
+  { name: "Tamagui", label: "tamagui", bg: "#0B1A3D" },
+  { name: "HTML", logo: "html5", bg: "#E34F26" },
+  { name: "CSS", logo: "css", bg: "#663399" },
+  { name: "Git", logo: "git", bg: "#F03C2E" },
+  { name: "GitHub", logo: "github", bg: "#FFFFFF" },
+  { name: "Docker", logo: "docker", bg: "#2496ED" },
+  { name: "Redis", logo: "redis", bg: "#FF4438" },
+  { name: "MongoDB", logo: "mongodb", bg: "#47A248" },
+  { name: "Prisma", logo: "prisma", bg: "#2D3748" },
+  { name: "GraphQL", logo: "graphql", bg: "#E10098" },
+  { name: "Vite", logo: "vite", bg: "#9135FF" },
+];

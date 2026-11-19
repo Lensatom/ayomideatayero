@@ -3,17 +3,25 @@
 :root {
   --paper: #ffffff;
   --blue: #5b7cff;
+  --blue-soft: #d4ddff;
   --sky: #dde3ff;
   --wash: #f3f5ff;
   --ink: #0b1a3d;
+  --orange: #ff8547;
+  --orange-deep: #e9692b;
+  --cream: #fff1e6;
 }
 
 @theme inline {
   --color-paper: var(--paper);
   --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
   --color-sky: var(--sky);
   --color-wash: var(--wash);
   --color-ink: var(--ink);
+  --color-orange: var(--orange);
+  --color-orange-deep: var(--orange-deep);
+  --color-cream: var(--cream);
   --shadow-brutal: 4px 4px 0 0 var(--ink);
   --shadow-brutal-lg: 6px 6px 0 0 var(--ink);
   --font-sans: var(--font-space-grotesk);
@@ -38,4 +46,33 @@ body {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* Chat: AI "thinking" dots and new-bubble entrance */
+@keyframes typing-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typing-bounce 1.1s ease-in-out infinite;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+.chat-bubble-in {
+  animation: bubble-in 220ms ease-out;
 }
