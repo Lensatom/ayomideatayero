@@ -33,6 +33,13 @@ html {
   scroll-padding-top: 3.5rem;
 }
 
+/* Links to sections (/#projects etc.) glide there instead of jumping. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background: var(--wash);
   color: var(--ink);

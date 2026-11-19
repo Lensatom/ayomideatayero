@@ -7,7 +7,7 @@ export function Projects() {
     <section id="projects" className="bg-wash py-20 md:py-28">
       <Container>
         <h2 className="text-center text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-          I&apos;ve worked on a few cool stuff
+          My Projects
         </h2>
         <ProjectShowcase projects={PROJECTS} />
       </Container>

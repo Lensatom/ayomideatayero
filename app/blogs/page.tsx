@@ -1,58 +1,83 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { postDate, POSTS, type Post } from "@/app/(home)/_helpers/content";
+import { POSTS, type Post } from "@/app/(home)/_helpers/content";
+import { Cover, Meta, PostCard } from "@/app/_components/postCard";
 import { Container } from "@/app/_components/ui/container";
-import { SectionTitle } from "@/app/_components/ui/sectionTitle";
+import { TagList } from "@/app/_components/ui/tagList";
 
 export const metadata: Metadata = {
   title: "Blogs — Ayomide Atayero",
   description: "Notes on building software, mostly written so I remember them.",
 };
 
-function PostRow({ post }: { post: Post }) {
+/** The newest post, shown big across the top. */
+function FeaturedPost({ post }: { post: Post }) {
   return (
-    <li className="border-b-2 border-ink first:border-t-2">
-      <a href={post.href} className="group grid gap-2 py-6 sm:grid-cols-[9rem_1fr_auto] sm:items-baseline sm:gap-8">
-        <time dateTime={post.date} className="font-mono text-sm font-bold text-ink/60">
-          {postDate.format(new Date(post.date))}
-        </time>
+    <article>
+      <a href={post.href} className="group grid items-center gap-8 md:grid-cols-[1.3fr_1fr] md:gap-12">
+        <Cover post={post} index={0} sizes="(min-width: 768px) 60vw, 100vw" />
         <div>
-          <h2 className="text-xl font-bold tracking-tight transition-colors group-hover:text-blue sm:text-2xl">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-blue">Latest</p>
+          <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight transition-colors group-hover:text-blue sm:text-4xl">
             {post.title}
           </h2>
-          <p className="mt-1 text-ink/75">{post.excerpt}</p>
+          <p className="mt-4 text-lg leading-relaxed text-ink/75">{post.excerpt}</p>
+          <div className="mt-5">
+            <Meta post={post} />
+          </div>
+          {post.tags && (
+            <div className="mt-4">
+              <TagList tags={post.tags} label="Topics" />
+            </div>
+          )}
         </div>
-        <span className="font-mono text-sm font-bold whitespace-nowrap">
-          {post.readingMinutes ? `${post.readingMinutes} min read ` : "Read "}
-          <span className="inline-block transition-transform group-hover:translate-x-1" aria-hidden>
-            →
-          </span>
-        </span>
       </a>
-    </li>
+    </article>
   );
 }
 
-/** Every post, newest first. */
+/** Every post, newest first: a featured latest post, then a grid of the rest. */
 export default function BlogsPage() {
-  const posts = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+  const [latest, ...rest] = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <main className="flex-1 bg-sky py-16 md:py-24">
+    <main className="flex-1 bg-paper py-12 md:py-16">
       <Container>
-        <Link href="/#blog" className="group font-mono text-sm font-bold hover:underline">
-          <span className="inline-block transition-transform group-hover:-translate-x-1" aria-hidden>
-            ←
-          </span>{" "}
-          Back home
-        </Link>
-        <SectionTitle className="mt-10">Blogs</SectionTitle>
-        <p className="mt-6 max-w-xl text-lg text-ink/80">Notes on building software, mostly written so I remember them.</p>
-        <ul className="mt-12">
-          {posts.map((post, i) => (
-            <PostRow key={i} post={post} />
-          ))}
-        </ul>
+        <header className="border-b border-ink/10 pb-10">
+          <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Blogs</h1>
+          <p className="mt-4 max-w-xl text-lg text-ink/70">
+            Notes on building software, mostly written so I remember them.
+          </p>
+        </header>
+
+        {latest ? (
+          <>
+            <div className="py-12">
+              <FeaturedPost post={latest} />
+            </div>
+
+            {rest.length > 0 && (
+              <section aria-labelledby="more-posts" className="border-t border-ink/10 pt-12">
+                <h2 id="more-posts" className="font-mono text-xs font-bold uppercase tracking-widest text-ink/60">
+                  More posts
+                </h2>
+                <div className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+                  {rest.map((post, i) => (
+                    <PostCard key={i} post={post} index={i + 1} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        ) : (
+          <p className="py-16 text-lg text-ink/60">No posts yet. Check back soon.</p>
+        )}
+
+        <div className="mt-20">
+          <Link href="/" className="text-sm font-medium text-ink/70 transition-colors hover:text-ink">
+            ← Back home
+          </Link>
+        </div>
       </Container>
     </main>
   );

@@ -6,7 +6,7 @@ import { CONTACT_LINKS } from "@/app/(home)/_helpers/content";
 
 /** Sections of the home page (prefixed with "/" so they also work from other pages). */
 const PAGE_LINKS = [
-  { label: "About", href: "/#ai" },
+  { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
   { label: "Experience", href: "/#experience" },
   { label: "Blogs", href: "/blogs" },

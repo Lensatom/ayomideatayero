@@ -1,13 +1,13 @@
-import { Blogs, Experience, Footer, Hero, HowIUseAI, Projects, Stacks } from "./_sections";
+import { About, Blogs, Experience, Footer, Hero, Projects, Stacks } from "./_sections";
 
 export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
       <Hero />
       <Stacks />
-      <HowIUseAI />
+      <About />
       <Projects />
-      <Experience />
+      {/* <Experience /> */}
       <Blogs />
       <Footer />
     </main>

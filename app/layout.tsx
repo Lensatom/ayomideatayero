@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Space_Mono } from "next/font/google";
 import { SiteHeader } from "./_components/siteHeader";
+import { SmoothHashLinks } from "./_components/smoothHashLinks";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -24,9 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Lets Next.js skip the smooth scroll on page-to-page navigation; in-page jumps are handled by <SmoothHashLinks />.
+      data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${spaceMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <SmoothHashLinks />
         <SiteHeader />
         {children}
       </body>

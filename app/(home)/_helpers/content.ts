@@ -32,6 +32,10 @@ export type Post = {
   date: string;
   href: string;
   readingMinutes?: number;
+  /** Topics shown as chips, e.g. ["React", "Performance"]. */
+  tags?: string[];
+  /** Cover image, e.g. "/blog/foo.jpg" in /public. Falls back to a coloured placeholder. */
+  cover?: string;
 };
 
 export type Pastime = {
@@ -110,6 +114,7 @@ export const POSTS: Post[] = [
     date: "2026-01-01",
     href: "#",
     readingMinutes: 5,
+    tags: ["React", "Performance"],
   },
   {
     title: "Post title",
@@ -117,6 +122,7 @@ export const POSTS: Post[] = [
     date: "2026-01-01",
     href: "#",
     readingMinutes: 7,
+    tags: ["AI", "Workflow"],
   },
   {
     title: "Post title",
@@ -124,6 +130,7 @@ export const POSTS: Post[] = [
     date: "2026-01-01",
     href: "#",
     readingMinutes: 4,
+    tags: ["Node.js", "APIs"],
   },
   {
     title: "Post title",
@@ -131,6 +138,7 @@ export const POSTS: Post[] = [
     date: "2026-01-01",
     href: "#",
     readingMinutes: 6,
+    tags: ["TypeScript"],
   },
   {
     title: "Post title",
@@ -138,6 +146,7 @@ export const POSTS: Post[] = [
     date: "2026-01-01",
     href: "#",
     readingMinutes: 3,
+    tags: ["Career"],
   },
   {
     title: "Post title",
@@ -145,6 +154,7 @@ export const POSTS: Post[] = [
     date: "2026-01-01",
     href: "#",
     readingMinutes: 8,
+    tags: ["PostgreSQL", "Databases"],
   },
 ];
 
