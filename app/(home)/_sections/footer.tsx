@@ -1,6 +1,6 @@
 import { cacheLife } from "next/cache";
 import { Container } from "@/app/_components/ui/container";
-import { SOCIALS } from "../_helpers/content";
+import { CONTACT_LINKS } from "../_helpers/content";
 
 /** Cached so the page can still be prerendered; refreshes daily so the year rolls over on its own. */
 async function CopyrightYear() {
@@ -15,9 +15,12 @@ export function Footer() {
       <Container className="flex flex-col items-center justify-between gap-3 sm:flex-row">
         <p className="font-mono text-sm">© <CopyrightYear /> Ayomide Atayero</p>
         <ul className="flex gap-6">
-          {SOCIALS.map((s) => (
+          {CONTACT_LINKS.map((s) => (
             <li key={s.label}>
-              <a href={s.href} className="font-mono text-sm font-bold transition-colors hover:text-blue">
+              <a
+                href={s.href}
+                {...(s.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noreferrer" })}
+                className="font-mono text-sm font-bold transition-colors hover:text-blue">
                 {s.label}
               </a>
             </li>

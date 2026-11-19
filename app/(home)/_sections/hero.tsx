@@ -2,8 +2,9 @@ import { SlidingPuzzle } from "../_components";
 import { Button } from "@/app/_components/ui/button";
 
 export function Hero() {
+  // Fills the screen below the 3.5rem (h-14) sticky header.
   return (
-    <section className="relative flex min-h-svh items-center overflow-hidden">
+    <section className="relative flex min-h-[calc(100svh-3.5rem)] items-center overflow-hidden">
       <div className="pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden />
 
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-8">

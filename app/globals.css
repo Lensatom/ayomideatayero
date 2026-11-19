@@ -28,6 +28,11 @@
   --font-mono: var(--font-space-mono);
 }
 
+/* Keep in-page jumps (/#projects etc.) clear of the sticky header. */
+html {
+  scroll-padding-top: 3.5rem;
+}
+
 body {
   background: var(--wash);
   color: var(--ink);

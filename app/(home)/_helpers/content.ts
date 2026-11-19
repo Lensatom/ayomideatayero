@@ -125,7 +125,36 @@ export const POSTS: Post[] = [
     href: "#",
     readingMinutes: 4,
   },
+  {
+    title: "Post title",
+    excerpt: "TODO: a one-line hook for the post.",
+    date: "2026-01-01",
+    href: "#",
+    readingMinutes: 6,
+  },
+  {
+    title: "Post title",
+    excerpt: "TODO: a one-line hook for the post.",
+    date: "2026-01-01",
+    href: "#",
+    readingMinutes: 3,
+  },
+  {
+    title: "Post title",
+    excerpt: "TODO: a one-line hook for the post.",
+    date: "2026-01-01",
+    href: "#",
+    readingMinutes: 8,
+  },
 ];
+
+/** Shared date format for posts, e.g. "14 Mar 2026". */
+export const postDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 // TODO: replace with what you actually do for fun.
 export const LEISURE: Pastime[] = [
@@ -136,8 +165,18 @@ export const LEISURE: Pastime[] = [
 ];
 
 // TODO: your real links.
+/** Link to your CV (e.g. "/resume.pdf" in /public). TODO: set it. */
+export const RESUME_HREF = "#";
+
 export const SOCIALS: Social[] = [
   { label: "GitHub", href: "#" },
   { label: "LinkedIn", href: "#" },
   { label: "Email", href: "#" },
+];
+
+/** Email, GitHub, LinkedIn, then Resume: the order used in the header and footer. */
+export const CONTACT_LINKS: Social[] = [
+  ...SOCIALS.filter((l) => l.label === "Email"),
+  ...SOCIALS.filter((l) => l.label !== "Email"),
+  { label: "Resume", href: RESUME_HREF },
 ];
