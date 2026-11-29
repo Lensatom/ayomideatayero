@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { POSTS, type Post } from "@/app/(home)/_helpers/content";
+import type { Post } from "@/app/(home)/_helpers/content";
+import { getPublishedPosts } from "@/app/_lib/blog";
 import { Cover, Meta, PostCard } from "@/app/_components/postCard";
 import { Container } from "@/app/_components/ui/container";
 import { TagList } from "@/app/_components/ui/tagList";
@@ -37,8 +38,8 @@ function FeaturedPost({ post }: { post: Post }) {
 }
 
 /** Every post, newest first: a featured latest post, then a grid of the rest. */
-export default function BlogsPage() {
-  const [latest, ...rest] = [...POSTS].sort((a, b) => b.date.localeCompare(a.date));
+export default async function BlogsPage() {
+  const [latest, ...rest] = await getPublishedPosts();
 
   return (
     <main className="flex-1 bg-paper py-12 md:py-16">
@@ -63,7 +64,7 @@ export default function BlogsPage() {
                 </h2>
                 <div className="mt-8 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
                   {rest.map((post, i) => (
-                    <PostCard key={i} post={post} index={i + 1} />
+                    <PostCard key={post.href} post={post} index={i + 1} />
                   ))}
                 </div>
               </section>

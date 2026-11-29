@@ -52,7 +52,7 @@ function ProjectVisual({ project, index, sizes }: { project: Project; index: num
  */
 function StickyPanel({ projects, active }: { projects: Project[]; active: number }) {
   return (
-    <div className="sticky top-[12vh] h-[76vh]">
+    <div className="sticky top-[25vh] h-[50vh]">
       <div className="relative size-full overflow-hidden rounded-2xl border-2 border-ink bg-paper shadow-brutal-lg">
         {projects.map((project, i) => (
           <div
@@ -70,7 +70,7 @@ function StickyPanel({ projects, active }: { projects: Project[]; active: number
           </div>
         ))}
 
-        {/* Counter + title badge, re-keyed so it replays its entrance on every switch. */}
+        {/* Counter + title badge, re-keyed so it replays its entrance on every switch.
         <div className="absolute bottom-4 left-4 z-[100] flex items-center gap-3 rounded-full border-2 border-ink bg-paper py-1.5 pl-1.5 pr-4 shadow-brutal">
           <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-xs font-bold text-paper">
             {pad(active + 1)} / {pad(projects.length)}
@@ -78,7 +78,7 @@ function StickyPanel({ projects, active }: { projects: Project[]; active: number
           <span key={active} className="chat-bubble-in text-sm font-bold">
             {projects[active]?.title}
           </span>
-        </div>
+        </div> */}
       </div>
     </div>
   );
@@ -97,9 +97,8 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
             ref={(el) => {
               itemRefs.current[i] = el;
             }}
-            className={`flex flex-col justify-center transition-opacity duration-500 lg:min-h-[80vh] ${
-              i === active ? "lg:opacity-100" : "lg:opacity-25"
-            }`}
+            className={`flex flex-col justify-center transition-opacity duration-500 lg:min-h-[80vh] ${i === active ? "lg:opacity-100" : "lg:opacity-25"
+              }`}
           >
             {/* Below lg there's no sticky panel, so each project shows its own image inline. */}
             <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-2xl border-2 border-ink shadow-brutal lg:hidden">
@@ -122,7 +121,12 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
         ))}
       </ol>
 
-      <div className="hidden lg:block">
+      {/*
+        Each project row is 80vh with its text centred, and the panel is 50vh stuck at 25vh (the screen's centre).
+        Padding the column by the difference, (80vh - 50vh) / 2 = 15vh, at both ends makes the panel start centred
+        on the first project and finish centred on the last, instead of starting at the top and drifting down.
+      */}
+      <div className="hidden py-[15vh] lg:block">
         <StickyPanel projects={projects} active={active} />
       </div>
     </div>

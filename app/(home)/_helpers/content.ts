@@ -1,5 +1,6 @@
 /**
- * Content for the Projects, Experience, Blog, Leisure and footer sections.
+ * Content for the Projects, Experience, Leisure and footer sections.
+ * Blog posts come from the admin app's D1 database — see app/_lib/blog.ts.
  * Everything marked TODO is placeholder text — replace it with your own.
  * Add or remove entries freely; the sections render whatever is in these arrays.
  */
@@ -34,7 +35,7 @@ export type Post = {
   readingMinutes?: number;
   /** Topics shown as chips, e.g. ["React", "Performance"]. */
   tags?: string[];
-  /** Cover image, e.g. "/blog/foo.jpg" in /public. Falls back to a coloured placeholder. */
+  /** Cover image URL (uploaded to R2 from the admin). Falls back to a coloured placeholder. */
   cover?: string;
 };
 
@@ -103,58 +104,6 @@ export const EXPERIENCE: Job[] = [
     period: "Year — Year",
     highlights: ["TODO: something you built or improved, with a number if you have one."],
     stack: ["JavaScript", "MongoDB"],
-  },
-];
-
-// TODO: replace with your real posts (or link to your blog platform).
-export const POSTS: Post[] = [
-  {
-    title: "Post title",
-    excerpt: "TODO: a one-line hook for the post.",
-    date: "2026-01-01",
-    href: "#",
-    readingMinutes: 5,
-    tags: ["React", "Performance"],
-  },
-  {
-    title: "Post title",
-    excerpt: "TODO: a one-line hook for the post.",
-    date: "2026-01-01",
-    href: "#",
-    readingMinutes: 7,
-    tags: ["AI", "Workflow"],
-  },
-  {
-    title: "Post title",
-    excerpt: "TODO: a one-line hook for the post.",
-    date: "2026-01-01",
-    href: "#",
-    readingMinutes: 4,
-    tags: ["Node.js", "APIs"],
-  },
-  {
-    title: "Post title",
-    excerpt: "TODO: a one-line hook for the post.",
-    date: "2026-01-01",
-    href: "#",
-    readingMinutes: 6,
-    tags: ["TypeScript"],
-  },
-  {
-    title: "Post title",
-    excerpt: "TODO: a one-line hook for the post.",
-    date: "2026-01-01",
-    href: "#",
-    readingMinutes: 3,
-    tags: ["Career"],
-  },
-  {
-    title: "Post title",
-    excerpt: "TODO: a one-line hook for the post.",
-    date: "2026-01-01",
-    href: "#",
-    readingMinutes: 8,
-    tags: ["PostgreSQL", "Databases"],
   },
 ];
 
