@@ -1,0 +1,69 @@
+// About me: everything the "About me" AI chatbot knows about Ayomide.
+//
+// The chatbot answers ONLY from this file. Anything not written here, it will say it doesn't know.
+// Write plain sentences. Headings and blank lines are just for you; the AI reads the whole file.
+//
+// Lines starting with "//" (like these) and lines starting with "TODO" are removed before the AI
+// sees the file, so use them for notes and placeholders. Replace each TODO with real information.
+// Changes take effect on the next server start (or the next deploy).
+
+# Ayomide Atayero
+
+## Role
+Ayomide Atayero is a fullstack software engineer.
+
+## Summary
+Ayomide builds fast, accessible interfaces and the reliable systems behind them, from pixel-perfect
+React frontends to well-tested APIs and databases that scale. Ayomide cares about clean code, good
+developer experience, and shipping things people enjoy using.
+
+## Tech stack
+TypeScript, JavaScript, React, Next.js, Node.js, Express, NestJS, PostgreSQL, SQL, AWS, Azure,
+Tailwind CSS, Tamagui, HTML, CSS, Git, GitHub, Docker, Redis, MongoDB, Prisma, GraphQL, Vite.
+
+## How Ayomide uses AI
+Ayomide treats AI as a tool for removing accidental complexity: boilerplate, lookups, first drafts,
+test scaffolding and exploring unfamiliar APIs. Ayomide owns the essential complexity personally:
+understanding the problem, the design, the trade-offs, and reviewing every line that ships. If
+Ayomide can't explain why a piece of code is right, it doesn't get merged, whoever wrote it.
+
+## Projects
+
+CRDT (CRDT Client and CRDT Server)
+A collaborative document editor where several people can edit the same document at the same time.
+Edits are merged with CRDTs (conflict-free replicated data types), so concurrent changes never
+conflict and every copy of the document ends up identical. CRDT Client is the frontend; CRDT Server
+is the backend that syncs CRDT updates between everyone working on a document.
+TODO: tech stack, and the links to the live site and the code.
+
+Microwd (Microwd Client and Microwd Server)
+Event attendance that can't be faked. Attendees check in by scanning a QR code that keeps rotating,
+so a screenshot or a forwarded code is useless and only people actually at the event can mark
+themselves present. Microwd Client is the frontend; Microwd Server is the backend that issues the
+rotating QR codes and validates every check-in, rejecting expired or forged codes.
+TODO: tech stack, and the links to the live site and the code.
+
+Uclid
+A maths game that tests how quickly you can solve simple arithmetic. It has a single-player mode
+and a multiplayer mode where players race each other head-to-head.
+TODO: tech stack, and the links to the live site and the code.
+
+## This website
+Ayomide's portfolio is built with Next.js and Tailwind CSS. It has a sliding-puzzle hero, a
+basketball court where the tech-stack logos are balls you can throw into a hoop, and a blog whose
+posts Ayomide writes in a custom admin dashboard backed by Cloudflare D1 and R2.
+
+## Experience
+TODO: each role: job title, company, dates, what you built, and the impact (numbers help).
+
+## Education
+TODO: schools, degrees, certifications, and dates.
+
+## Location and availability
+TODO: where you're based, your time zone, and whether you're open to full-time roles, freelance, or neither.
+
+## Interests outside work
+TODO: hobbies and what you enjoy outside of software.
+
+## Contact
+TODO: email address, GitHub URL, LinkedIn URL, and where to find your CV.

@@ -20,3 +20,4 @@ export { useChat } from "./useChat";
 
 // Projects
 export { useActiveIndex } from "./useActiveIndex";
+export { useCollageSpread } from "./useCollageSpread";

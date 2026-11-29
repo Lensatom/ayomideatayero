@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CONTACT_LINKS } from "@/app/(home)/_helpers/content";
 
 /** Sections of the home page (prefixed with "/" so they also work from other pages). */
@@ -43,14 +43,60 @@ function Links({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+/** Ignore scroll movements smaller than this (px), so trackpad jitter doesn't flicker the header. */
+const SCROLL_THRESHOLD = 8;
+/** Within this distance of the top (px), the header always shows. */
+const TOP_ZONE = 56;
+
+/** True while the header should be hidden: after scrolling down, until the next scroll up. */
+function useHiddenOnScrollDown() {
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (y <= TOP_ZONE) {
+        setHidden(false);
+        lastY = y;
+        return;
+      }
+      const delta = y - lastY;
+      if (Math.abs(delta) < SCROLL_THRESHOLD) return;
+      setHidden(delta > 0);
+      lastY = y;
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return hidden;
+}
+
 /**
  * Sticky top bar: name on the left, section and social links on the right (a dropdown on small screens).
+ * Slides out of view when scrolling down and back in when scrolling up.
  */
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const hidden = useHiddenOnScrollDown() && !open;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/10 bg-wash/70 backdrop-blur-3xl backdrop-saturate-50">
+    <header
+      className={`sticky top-0 z-50 border-b border-ink/10 bg-wash/70 backdrop-blur-3xl backdrop-saturate-50 transition-transform duration-300 ease-out ${
+        hidden ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="text-lg font-semibold tracking-tight">
           Ayomide

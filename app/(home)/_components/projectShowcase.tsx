@@ -4,11 +4,11 @@ import Image from "next/image";
 import { useRef } from "react";
 import { TagList } from "@/app/_components/ui/tagList";
 import type { Project } from "../_helpers/content";
-import { useActiveIndex } from "../_hooks";
+import { useActiveIndex, useCollageSpread } from "../_hooks";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Placeholder tones, cycled per project, for projects without an `image`. */
+/** Placeholder tones, cycled per project, for projects without screenshots. */
 const PLACEHOLDER_TONES = [
   "bg-blue text-paper",
   "bg-orange text-ink",
@@ -30,13 +30,151 @@ function ProjectLink({ href, children }: { href: string; children: React.ReactNo
   );
 }
 
-/** The project's screenshot, or a numbered placeholder card when there isn't one. */
-function ProjectVisual({ project, index, sizes }: { project: Project; index: number; sizes: string }) {
-  if (project.image) {
-    return <Image src={project.image} alt={project.title} fill sizes={sizes} className="object-cover" />;
+/**
+ * One screenshot's place in an arrangement, measured from the panel's centre: `x`/`w` in % of the panel's width
+ * (cqw), `y` in % of its height (cqh), `rotate` in degrees, `z` for stacking. `spread` is the direction the card
+ * drifts while the project is being scrolled through (x/y in % of the card, extra tilt in degrees), scaled by the
+ * `--spread` value useCollageSpread sets on the panel layer.
+ */
+type Slot = {
+  x: number;
+  y: number;
+  w: number;
+  rotate: number;
+  z: number;
+  spread: { x: number; y: number; rotate: number };
+};
+
+/**
+ * Arrangements, cycled per project so neighbouring projects never look alike. Slot order matches the
+ * screenshots' order (the first screenshot is the main one); with fewer screenshots, the first slots are used.
+ */
+const ARRANGEMENTS: Slot[][] = [
+  // Cascade: main shot top-left, one overlapping bottom-right, a small one tucked top-right.
+  [
+    { x: -11, y: -12, w: 68, rotate: 0, z: 0, spread: { x: -14, y: -10, rotate: -3 } },
+    { x: 16, y: 18, w: 56, rotate: 2, z: 1, spread: { x: 12, y: 14, rotate: 4 } },
+    { x: 26, y: -22, w: 34, rotate: -3, z: 2, spread: { x: 22, y: -26, rotate: -6 } },
+  ],
+  // Fan: three cards held like a hand of cards, main one in front.
+  [
+    { x: 0, y: -4, w: 56, rotate: 0, z: 2, spread: { x: 0, y: -12, rotate: 0 } },
+    { x: -18, y: 4, w: 52, rotate: -8, z: 0, spread: { x: -16, y: 4, rotate: -5 } },
+    { x: 18, y: 6, w: 52, rotate: 7, z: 1, spread: { x: 16, y: 6, rotate: 5 } },
+  ],
+  // Diagonal: main shot in the middle, small one top-left, medium one bottom-right.
+  [
+    { x: -8, y: 6, w: 66, rotate: -2, z: 0, spread: { x: -6, y: 6, rotate: -2 } },
+    { x: -28, y: -26, w: 36, rotate: -4, z: 1, spread: { x: -20, y: -24, rotate: -5 } },
+    { x: 24, y: 22, w: 44, rotate: 3, z: 2, spread: { x: 20, y: 22, rotate: 5 } },
+  ],
+  // Stack: three same-size cards offset like a pile of prints, main one on top.
+  [
+    { x: 8, y: 12, w: 62, rotate: 1, z: 2, spread: { x: 8, y: 10, rotate: 2 } },
+    { x: -4, y: -2, w: 62, rotate: -2, z: 1, spread: { x: -4, y: -4, rotate: -2 } },
+    { x: -16, y: -16, w: 62, rotate: -5, z: 0, spread: { x: -14, y: -16, rotate: -5 } },
+  ],
+  // Split: main shot on the left, two smaller ones stacked on the right.
+  [
+    { x: -16, y: 0, w: 56, rotate: -2, z: 0, spread: { x: -12, y: 0, rotate: -3 } },
+    { x: 22, y: -18, w: 40, rotate: 3, z: 1, spread: { x: 18, y: -18, rotate: 5 } },
+    { x: 24, y: 20, w: 40, rotate: -2, z: 2, spread: { x: 18, y: 18, rotate: -4 } },
+  ],
+];
+
+/** Contract: cards are pulled into a small pile at the centre and vanish (staggered, last card first). */
+const CONTRACT = { duration: 320, ease: "cubic-bezier(0.55, 0, 1, 0.45)", stagger: 30 };
+/** Throw: after the contract, the next project's cards burst out from that pile with a little overshoot. */
+const THROW = { delay: 260, duration: 650, ease: "cubic-bezier(0.34, 1.56, 0.64, 1)", stagger: 70 };
+const PILE_SCALE = 0.3;
+
+/**
+ * Up to three screenshots in the project's arrangement. `deployed` cards sit in their slots; others wait in the
+ * centre pile, invisible. Flipping `deployed` plays the throw (false → true) or the contract (true → false).
+ * Positions use container units, so the panel is a size container.
+ */
+function ScreenshotCollage({
+  project,
+  index,
+  deployed,
+  sizes,
+}: {
+  project: Project;
+  index: number;
+  deployed: boolean;
+  sizes: string;
+}) {
+  const shots = (project.screenshots ?? []).slice(0, 3);
+  const slots = ARRANGEMENTS[index % ARRANGEMENTS.length];
+
+  return (
+    <div className="relative size-full" style={{ containerType: "size" }}>
+      {shots.map((src, i) => {
+        const slot = slots[i];
+        const transition = deployed
+          ? `transform ${THROW.duration}ms ${THROW.ease} ${THROW.delay + i * THROW.stagger}ms, ` +
+            `opacity 150ms linear ${THROW.delay + i * THROW.stagger}ms`
+          : `transform ${CONTRACT.duration}ms ${CONTRACT.ease} ${(shots.length - 1 - i) * CONTRACT.stagger}ms, ` +
+            `opacity 160ms linear ${160 + (shots.length - 1 - i) * CONTRACT.stagger}ms`;
+
+        return (
+          // Outer: the throw / contract (timed transition).
+          <div
+            key={src}
+            className="absolute left-1/2 top-1/2 aspect-[16/10]"
+            style={{
+              width: `${slot.w}cqw`,
+              zIndex: slot.z,
+              opacity: deployed ? 1 : 0,
+              transform: deployed
+                ? `translate(-50%, -50%) translate(${slot.x}cqw, ${slot.y}cqh) rotate(${slot.rotate}deg) scale(1)`
+                : `translate(-50%, -50%) translate(0cqw, 0cqh) rotate(0deg) scale(${PILE_SCALE})`,
+              transition,
+            }}
+          >
+            {/* Inner: the scroll-driven drift (follows the scroll directly, no transition). */}
+            <div
+              className="relative size-full overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-brutal will-change-transform"
+              style={{
+                transform:
+                  `translate(calc(var(--spread, 0) * ${slot.spread.x}%), calc(var(--spread, 0) * ${slot.spread.y}%)) ` +
+                  `rotate(calc(var(--spread, 0) * ${slot.spread.rotate}deg))`,
+              }}
+            >
+              <Image
+                src={src}
+                alt={`${project.title} screenshot ${i + 1}`}
+                fill
+                sizes={sizes}
+                className="object-cover object-top"
+              />
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The project's screenshot collage, or a numbered placeholder card when it has no screenshots. */
+function ProjectVisual({
+  project,
+  index,
+  deployed,
+  sizes,
+}: {
+  project: Project;
+  index: number;
+  deployed: boolean;
+  sizes: string;
+}) {
+  if (project.screenshots?.length) {
+    return <ScreenshotCollage project={project} index={index} deployed={deployed} sizes={sizes} />;
   }
   return (
-    <div className={`relative grid size-full place-items-center ${PLACEHOLDER_TONES[index % PLACEHOLDER_TONES.length]}`}>
+    <div
+      className={`relative grid size-full place-items-center overflow-hidden rounded-2xl border-2 border-ink shadow-brutal transition-[opacity,transform] duration-500 ${PLACEHOLDER_TONES[index % PLACEHOLDER_TONES.length]} ${deployed ? "scale-100 opacity-100" : "scale-75 opacity-0"}`}
+    >
       <div className="bg-dots absolute inset-0 opacity-15" aria-hidden />
       <span className="relative font-mono text-[7rem] font-bold leading-none tracking-tighter sm:text-[9rem]">
         {pad(index + 1)}
@@ -46,39 +184,40 @@ function ProjectVisual({ project, index, sizes }: { project: Project; index: num
 }
 
 /**
- * Sticky image panel. Every project is a stacked layer, higher index on top. Layers up to the active one are
- * revealed (clip-path inset 0), later ones are clipped away to the bottom edge, so scrolling down wipes the next
- * image up over the current one and scrolling back up wipes it down again.
+ * Sticky panel holding every project's collage as a stacked layer. When the active project changes, the old
+ * collage contracts and the new one is thrown out (see ScreenshotCollage); useCollageSpread adds a slight drift
+ * as each project is scrolled through.
  */
-function StickyPanel({ projects, active }: { projects: Project[]; active: number }) {
+function StickyPanel({
+  projects,
+  active,
+  layerRefs,
+}: {
+  projects: Project[];
+  active: number;
+  layerRefs: React.RefObject<(HTMLElement | null)[]>;
+}) {
   return (
     <div className="sticky top-[25vh] h-[50vh]">
-      <div className="relative size-full overflow-hidden rounded-2xl border-2 border-ink bg-paper shadow-brutal-lg">
+      <div className="relative size-full">
         {projects.map((project, i) => (
           <div
             key={i}
+            ref={(el) => {
+              layerRefs.current[i] = el;
+            }}
             aria-hidden={i !== active}
-            className="absolute inset-0 transition-[clip-path] duration-700 ease-[cubic-bezier(0.7,0,0.2,1)]"
-            style={{ zIndex: i, clipPath: i <= active ? "inset(0 0 0 0)" : "inset(100% 0 0 0)" }}
+            className={`absolute inset-0 ${i === active ? "" : "pointer-events-none"}`}
+            style={{ zIndex: i === active ? projects.length : i }}
           >
-            <div
-              className="relative size-full transition-transform duration-1000 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
-              style={{ transform: i === active ? "scale(1)" : "scale(1.12)" }}
-            >
-              <ProjectVisual project={project} index={i} sizes="(min-width: 1024px) 50vw, 0px" />
-            </div>
+            <ProjectVisual
+              project={project}
+              index={i}
+              deployed={i === active}
+              sizes="(min-width: 1024px) 40vw, 0px"
+            />
           </div>
         ))}
-
-        {/* Counter + title badge, re-keyed so it replays its entrance on every switch.
-        <div className="absolute bottom-4 left-4 z-[100] flex items-center gap-3 rounded-full border-2 border-ink bg-paper py-1.5 pl-1.5 pr-4 shadow-brutal">
-          <span className="rounded-full bg-ink px-2.5 py-0.5 font-mono text-xs font-bold text-paper">
-            {pad(active + 1)} / {pad(projects.length)}
-          </span>
-          <span key={active} className="chat-bubble-in text-sm font-bold">
-            {projects[active]?.title}
-          </span>
-        </div> */}
       </div>
     </div>
   );
@@ -86,7 +225,9 @@ function StickyPanel({ projects, active }: { projects: Project[]; active: number
 
 export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
+  const layerRefs = useRef<(HTMLElement | null)[]>([]);
   const active = useActiveIndex(itemRefs);
+  useCollageSpread(itemRefs, layerRefs);
 
   return (
     <div className="mt-14 lg:grid lg:grid-cols-2 lg:gap-16">
@@ -101,16 +242,18 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
               }`}
           >
             {/* Below lg there's no sticky panel, so each project shows its own image inline. */}
-            <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-2xl border-2 border-ink shadow-brutal lg:hidden">
-              <ProjectVisual project={project} index={i} sizes="(min-width: 1024px) 0px, 100vw" />
+            <div className="relative mb-6 aspect-[4/3] lg:hidden">
+              <ProjectVisual project={project} index={i} deployed sizes="(min-width: 1024px) 0px, 100vw" />
             </div>
 
             <span className="font-mono text-sm font-bold text-blue">{pad(i + 1)}</span>
             <h3 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">{project.title}</h3>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/80">{project.summary}</p>
-            <div className="mt-5">
-              <TagList tags={project.stack} />
-            </div>
+            {project.stack.length > 0 && (
+              <div className="mt-5">
+                <TagList tags={project.stack} />
+              </div>
+            )}
             {(project.href || project.repo) && (
               <div className="mt-5 flex gap-5">
                 {project.href && <ProjectLink href={project.href}>Live</ProjectLink>}
@@ -127,7 +270,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
         on the first project and finish centred on the last, instead of starting at the top and drifting down.
       */}
       <div className="hidden py-[15vh] lg:block">
-        <StickyPanel projects={projects} active={active} />
+        <StickyPanel projects={projects} active={active} layerRefs={layerRefs} />
       </div>
     </div>
   );

@@ -13,8 +13,11 @@ export type Project = {
   href?: string;
   /** Source code. */
   repo?: string;
-  /** Screenshot shown in the sticky panel, e.g. "/projects/foo.png" (put the file in /public). Falls back to a placeholder. */
-  image?: string;
+  /**
+   * Screenshots shown as a collage in the project panel, first one biggest (up to 3 are shown).
+   * Paths are under /public, e.g. "/projects/foo/screenshot-1.png". Without any, a numbered card shows instead.
+   */
+  screenshots?: string[];
 };
 
 export type Job = {
@@ -46,38 +49,70 @@ export type Pastime = {
 
 export type Social = { label: string; href: string };
 
-// TODO: replace with your real projects.
+// TODO: add each project's tech stack, replace the "#" links with the real URLs (href = live site,
+// repo = source code), and swap the placeholder screenshots in /public/projects/<project>/ for real ones.
 export const PROJECTS: Project[] = [
   {
-    title: "Project title",
-    summary: "TODO: one or two sentences on what it does, who it's for, and the result it had.",
-    stack: ["Next.js", "TypeScript", "PostgreSQL"],
+    title: "CRDT Client",
+    summary:
+      "A collaborative document editor where several people can edit the same document at once. Edits are merged with CRDTs (conflict-free replicated data types), so concurrent changes never conflict and every copy of the document ends up identical.",
+    screenshots: [
+      "/projects/crdt-client/screenshot-1.svg",
+      "/projects/crdt-client/screenshot-2.svg",
+      "/projects/crdt-client/screenshot-3.svg",
+    ],
+    stack: [],
     href: "#",
     repo: "#",
   },
   {
-    title: "Project title",
-    summary: "TODO: one or two sentences on what it does, who it's for, and the result it had.",
-    stack: ["React", "NestJS", "Redis"],
-    href: "#",
-  },
-  {
-    title: "Project title",
-    summary: "TODO: one or two sentences on what it does, who it's for, and the result it had.",
-    stack: ["Node.js", "GraphQL", "AWS"],
+    title: "CRDT Server",
+    summary:
+      "The backend behind the CRDT editor. It syncs CRDT updates between everyone working on a document, so simultaneous edits merge cleanly and all collaborators stay in step without conflicts.",
+    screenshots: [
+      "/projects/crdt-server/screenshot-1.svg",
+      "/projects/crdt-server/screenshot-2.svg",
+      "/projects/crdt-server/screenshot-3.svg",
+    ],
+    stack: [],
     repo: "#",
   },
   {
-    title: "Project title",
-    summary: "TODO: one or two sentences on what it does, who it's for, and the result it had.",
-    stack: ["Vite", "Tailwind CSS", "Prisma"],
+    title: "Microwd Client",
+    summary:
+      "Event attendance that can't be faked. Attendees check in by scanning a QR code that keeps rotating, so a screenshot or forwarded code is useless and only people actually at the event can mark themselves present.",
+    screenshots: [
+      "/projects/microwd-client/screenshot-1.svg",
+      "/projects/microwd-client/screenshot-2.svg",
+      "/projects/microwd-client/screenshot-3.svg",
+    ],
+    stack: [],
     href: "#",
     repo: "#",
   },
   {
-    title: "Project title",
-    summary: "TODO: one or two sentences on what it does, who it's for, and the result it had.",
-    stack: ["Docker", "Azure", "MongoDB"],
+    title: "Microwd Server",
+    summary:
+      "The backend for Microwd. It issues the rotating QR codes and validates every check-in, rejecting expired or forged codes so the attendance record reflects who was really there.",
+    screenshots: [
+      "/projects/microwd-server/screenshot-1.svg",
+      "/projects/microwd-server/screenshot-2.svg",
+      "/projects/microwd-server/screenshot-3.svg",
+    ],
+    stack: [],
+    repo: "#",
+  },
+  {
+    title: "Uclid",
+    summary:
+      "A maths game that tests how quickly you can solve simple arithmetic. Play on your own, or race other players head-to-head in multiplayer.",
+    screenshots: [
+      "/projects/uclid/screenshot-1.svg",
+      "/projects/uclid/screenshot-2.svg",
+      "/projects/uclid/screenshot-3.svg",
+    ],
+    stack: [],
+    href: "#",
     repo: "#",
   },
 ];
