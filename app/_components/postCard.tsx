@@ -2,8 +2,58 @@ import Image from "next/image";
 import { postDate, type Post } from "@/app/(home)/_helpers/content";
 import { TagList } from "@/app/_components/ui/tagList";
 
-/** Placeholder cover tones, cycled per post, for posts without a `cover`. */
-const COVER_TONES = ["bg-blue", "bg-orange", "bg-ink", "bg-blue-soft", "bg-cream"];
+/** Placeholder cover tones (background + keyboard line colour), cycled per post, for posts without a `cover`. */
+const COVER_TONES = [
+  "bg-blue text-paper",
+  "bg-orange text-paper",
+  "bg-ink text-blue-soft",
+  "bg-blue-soft text-blue",
+  "bg-cream text-orange-deep",
+];
+
+/** Key widths per row, in key units; every row adds up to 15 (a standard 60% layout). */
+const KEY_ROWS = [
+  [...Array(13).fill(1), 2],
+  [1.5, ...Array(12).fill(1), 1.5],
+  [1.75, ...Array(11).fill(1), 2.25],
+  [2.25, ...Array(10).fill(1), 2.75],
+  [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25],
+];
+
+const KB = { x: 58, y: 88, width: 364, rowPitch: 27, keyHeight: 22, gap: 4 };
+const UNIT = (KB.width + KB.gap) / 15;
+
+/** Every key's rectangle, laid out once. */
+const KEYS = KEY_ROWS.flatMap((row, r) => {
+  let x = KB.x;
+  return row.map((units) => {
+    const key = { x, y: KB.y + r * KB.rowPitch, width: units * UNIT - KB.gap };
+    x += units * UNIT;
+    return key;
+  });
+});
+
+/** A faded line drawing of a keyboard, drawn in the current text colour. */
+function KeyboardIllustration() {
+  return (
+    <svg
+      viewBox="0 0 480 300"
+      preserveAspectRatio="xMidYMid slice"
+      className="absolute inset-0 size-full opacity-35"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden
+    >
+      <g transform="rotate(-8 240 165) translate(0 6)">
+        <rect x="40" y="70" width="400" height="168" rx="18" />
+        {KEYS.map((k, i) => (
+          <rect key={i} x={k.x} y={k.y} width={k.width} height={KB.keyHeight} rx="4" />
+        ))}
+      </g>
+    </svg>
+  );
+}
 
 export function Cover({ post, index, sizes }: { post: Post; index: number; sizes: string }) {
   return (
@@ -18,9 +68,11 @@ export function Cover({ post, index, sizes }: { post: Post; index: number; sizes
         />
       ) : (
         <div
-          className={`bg-dots absolute inset-0 opacity-90 transition-transform duration-500 group-hover:scale-105 ${COVER_TONES[index % COVER_TONES.length]}`}
+          className={`absolute inset-0 transition-transform duration-500 group-hover:scale-105 ${COVER_TONES[index % COVER_TONES.length]}`}
           aria-hidden
-        />
+        >
+          <KeyboardIllustration />
+        </div>
       )}
     </div>
   );

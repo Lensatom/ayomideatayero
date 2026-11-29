@@ -135,7 +135,7 @@ body {
 .post-body ol { padding-left: 1.5em; }
 .post-body ul { list-style: disc; }
 .post-body ol { list-style: decimal; }
-.post-body li::marker { color: var(--blue); }
+.post-body li::marker { color: var(--ink); }
 .post-body li > p { margin: 0; }
 .post-body li + li { margin-top: 0.35em; }
 
