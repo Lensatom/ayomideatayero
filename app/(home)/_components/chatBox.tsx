@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CHAT_MAX_INPUT_CHARS, type ChatMessage, type ChatRole } from "../_helpers";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { CHAT_MAX_INPUT_CHARS, type ChatRole } from "../_helpers";
 import { useChat } from "../_hooks";
 import ChatBubble from "./chatBubble";
-import ReadMore from "./readMore";
 import TypingBubble from "./typingBubble";
 
+/** Already asked when the chat appears, and answered by the AI. */
+const OPENING_QUESTION = "Who is Ayomide?";
+/** Starter questions, shown until the AI first replies. */
 const SUGGESTIONS = [
   "How does Ayomide use AI?",
   "What's Ayomide's tech stack?",
@@ -15,10 +17,8 @@ const SUGGESTIONS = [
   "Is Ayomide open to work?",
   "How was this site built?",
 ];
-const INTRO_QUESTION_ID = "intro-question";
-const INTRO_ANSWER_ID = "intro-answer";
 const SPEAKER: Record<ChatRole, string> = { assistant: "Ayomide.AI", user: "You" };
-/** For matching typed questions to scripted ones: case, punctuation and extra spaces don't matter. */
+/** For spotting suggestions already asked: case, punctuation and extra spaces don't matter. */
 const normalize = (q: string) => q.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
 
 /** Slight alternating tilts for the suggestion stickers. */
@@ -26,28 +26,29 @@ const TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2", "-rotate-[1.5de
 
 /**
  * Open chat that sits straight on the section background: no frame, just floating bubbles and an input line.
- * It opens on a scripted exchange: `intro.question` from the visitor and `intro.answer` (rich paragraphs) as
- * the reply, shown one paragraph at a time behind "Read more...". Questions in `scripted` (asked via a
- * suggestion or typed) also get their pre-written rich answer. None of these are sent to the API.
+ * The opening question is sent the first time the chat scrolls into view, so visits that never reach it cost nothing.
+ * Every answer comes from the API; nothing here is pre-written.
  */
-export default function ChatBox({
-  intro,
-  scripted = {},
-}: {
-  intro: { question: string; answer: React.ReactNode[] };
-  scripted?: Record<string, React.ReactNode[]>;
-}) {
-  const [opener] = useState<ChatMessage[]>(() => [
-    { id: INTRO_QUESTION_ID, role: "user", text: intro.question },
-    { id: INTRO_ANSWER_ID, role: "assistant", text: "" },
-  ]);
-  const { messages, pending, send, sendScripted, suggestions: aiSuggestions } = useChat(opener);
-  /** Rich (JSX) answers by message id: the opener's, plus any scripted ones asked so far. */
-  const [richAnswers, setRichAnswers] = useState<Record<string, React.ReactNode[]>>({
-    [INTRO_ANSWER_ID]: intro.answer,
-  });
+export default function ChatBox() {
+  const { messages, pending, send, sendOpening, suggestions: aiSuggestions } = useChat(OPENING_QUESTION);
   const [draft, setDraft] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const onFirstVisible = useEffectEvent(sendOpening);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        onFirstVisible();
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -56,14 +57,7 @@ export default function ChatBox({
 
   function submit(text: string) {
     if (pending || !text.trim()) return;
-    const answer = Object.entries(scripted).find(([q]) => normalize(q) === normalize(text))?.[1];
-    if (answer) {
-      const answerId = `scripted-${crypto.randomUUID()}`;
-      setRichAnswers((current) => ({ ...current, [answerId]: answer }));
-      sendScripted(text.trim(), answerId);
-    } else {
-      send(text);
-    }
+    send(text);
     setDraft("");
   }
 
@@ -103,16 +97,7 @@ export default function ChatBox({
                   {SPEAKER[m.role]}
                 </span>
               )} */}
-              {richAnswers[m.id] ? (
-                <ChatBubble role={m.role} variant={variant}>
-                  <ReadMore
-                    full={richAnswers[m.id]}
-                    preview={richAnswers[m.id].length > 1 ? richAnswers[m.id].slice(0, 1) : null}
-                  />
-                </ChatBubble>
-              ) : (
-                <ChatBubble role={m.role} text={m.text} variant={variant} />
-              )}
+              <ChatBubble role={m.role} text={m.text} variant={variant} />
             </div>
           );
         })}
@@ -122,6 +107,7 @@ export default function ChatBox({
       {/*
         Always on screen, above the input: the starter questions until the AI first replies, then the follow-ups it
         suggests with each answer. Questions already asked drop out; once all are used, they all return.
+        Keyed by text, so each new question pops in (one after another) while unchanged ones stay put.
       */}
       <div className="mt-2 flex flex-wrap gap-3 py-2">
         {suggestions.map((s, i) => (
@@ -130,7 +116,8 @@ export default function ChatBox({
             type="button"
             onClick={() => submit(s)}
             disabled={pending}
-            className={`cursor-pointer rounded-full bg-paper/40 hover:bg-paper/70 text-ink/80 px-3.5 py-1 text-sm font-medium transition-[rotate,translate] hover:rotate-0 hover:-translate-y-0.5 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 ${TILTS[i % TILTS.length]}`}
+            style={{ animationDelay: `${i * 60}ms` }}
+            className={`suggestion-in cursor-pointer rounded-full bg-paper/40 hover:bg-paper/70 text-ink/80 px-3.5 py-1 text-sm font-medium transition-[rotate,translate] hover:rotate-0 hover:-translate-y-0.5 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 ${TILTS[i % TILTS.length]}`}
           >
             {s}
           </button>
@@ -154,7 +141,7 @@ export default function ChatBox({
           maxLength={CHAT_MAX_INPUT_CHARS}
           placeholder="Ask about Ayomide…"
           autoComplete="off"
-          className="min-w-0 flex-1 rounded-full px-6 border-1 border-paper/50 bg-transparent py-2 text-lg outline-none transition-colors placeholder:text-paper focus-visible:border-paper"
+          className="min-w-0 flex-1 rounded-full px-6 border-1 border-paper/50 bg-transparent py-2 text-lg outline-none transition-colors text-paper focus-visible:border-paper"
         />
         <button
           type="submit"
