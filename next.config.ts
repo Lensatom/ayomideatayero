@@ -13,10 +13,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // The chat route reads this at runtime (not via import), so make sure deploys bundle it.
-  outputFileTracingIncludes: {
-    "/api/chat": ["./content/about-me.txt"],
-  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.r2.dev" },

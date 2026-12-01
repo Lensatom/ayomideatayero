@@ -41,7 +41,7 @@ export default function ChatBox({
     { id: INTRO_QUESTION_ID, role: "user", text: intro.question },
     { id: INTRO_ANSWER_ID, role: "assistant", text: "" },
   ]);
-  const { messages, pending, send, sendScripted } = useChat(opener);
+  const { messages, pending, send, sendScripted, suggestions: aiSuggestions } = useChat(opener);
   /** Rich (JSX) answers by message id: the opener's, plus any scripted ones asked so far. */
   const [richAnswers, setRichAnswers] = useState<Record<string, React.ReactNode[]>>({
     [INTRO_ANSWER_ID]: intro.answer,
@@ -67,9 +67,11 @@ export default function ChatBox({
     setDraft("");
   }
 
+  // Once the AI has answered, its follow-up questions replace the starter list.
+  const pool = aiSuggestions ?? SUGGESTIONS;
   const asked = new Set(messages.filter((m) => m.role === "user").map((m) => normalize(m.text)));
-  const unasked = SUGGESTIONS.filter((s) => !asked.has(normalize(s)));
-  const suggestions = unasked.length > 0 ? unasked : SUGGESTIONS;
+  const unasked = pool.filter((s) => !asked.has(normalize(s)));
+  const suggestions = unasked.length > 0 ? unasked : pool;
   // Each role's nth message picks the nth bubble look.
   const seen: Record<ChatRole, number> = { assistant: 0, user: 0 };
 
@@ -117,7 +119,10 @@ export default function ChatBox({
         {pending && <TypingBubble variant={seen.assistant} />}
       </div>
 
-      {/* Always on screen, above the input. Questions already asked drop out; once all are used, they all return. */}
+      {/*
+        Always on screen, above the input: the starter questions until the AI first replies, then the follow-ups it
+        suggests with each answer. Questions already asked drop out; once all are used, they all return.
+      */}
       <div className="mt-2 flex flex-wrap gap-3 py-2">
         {suggestions.map((s, i) => (
           <button

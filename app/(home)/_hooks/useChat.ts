@@ -6,11 +6,14 @@ const newId = () => crypto.randomUUID();
 /**
  * Conversation state for the chat, and sending to /api/chat.
  * `initial` messages and `sendScripted` exchanges are UI-only: they are shown but never sent to the API.
+ * `suggestions` holds the follow-up questions the API sent with its latest reply.
  */
 export function useChat(initial: ChatMessage[]) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [localIds] = useState(() => new Set(initial.map((m) => m.id)));
   const [pending, setPending] = useState(false);
+  /** Follow-up questions from the latest AI reply; null until the AI has suggested any. */
+  const [suggestions, setSuggestions] = useState<string[] | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -54,8 +57,13 @@ export function useChat(initial: ChatMessage[]) {
         body: JSON.stringify({ messages: history.filter((m) => !localIds.has(m.id)) }),
         signal: controller.signal,
       });
-      const data: { reply?: string; error?: string } = await res.json().catch(() => ({}));
+      const data: { reply?: string; error?: string; suggestions?: unknown } = await res.json().catch(() => ({}));
       reply = data.reply ?? data.error ?? "Something went wrong. Please try again.";
+      const next = Array.isArray(data.suggestions)
+        ? data.suggestions.filter((s): s is string => typeof s === "string")
+        : [];
+      // A reply without suggestions (an error, say) leaves the current ones in place.
+      if (next.length > 0) setSuggestions(next);
     } catch {
       if (controller.signal.aborted) return;
       reply = "I couldn't reach the server. Check your connection and try again.";
@@ -65,5 +73,5 @@ export function useChat(initial: ChatMessage[]) {
     setPending(false);
   }
 
-  return { messages, pending, send, sendScripted };
+  return { messages, pending, send, sendScripted, suggestions };
 }

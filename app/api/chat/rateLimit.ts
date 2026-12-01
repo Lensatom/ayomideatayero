@@ -1,9 +1,9 @@
 /**
- * Per-visitor limit on chat questions, so one person (or script) can't run up the API bill.
+ * Per-visitor limit on chat questions, so one person (or script) can't use up the AI allowance.
  *
  * Counts are kept in this server process's memory: simple and free, but on serverless hosts each running
  * instance keeps its own count and a cold start resets it. It still stops a script hammering the chat;
- * the hard ceiling on cost is the monthly spend limit set in the Anthropic Console.
+ * the hard ceiling is the Workers AI free plan's daily allowance, shared by all visitors.
  */
 
 /** Questions each visitor may ask per window. */
