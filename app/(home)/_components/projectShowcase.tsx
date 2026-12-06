@@ -113,9 +113,9 @@ function ScreenshotCollage({
         const slot = slots[i];
         const transition = deployed
           ? `transform ${THROW.duration}ms ${THROW.ease} ${THROW.delay + i * THROW.stagger}ms, ` +
-            `opacity 150ms linear ${THROW.delay + i * THROW.stagger}ms`
+          `opacity 150ms linear ${THROW.delay + i * THROW.stagger}ms`
           : `transform ${CONTRACT.duration}ms ${CONTRACT.ease} ${(shots.length - 1 - i) * CONTRACT.stagger}ms, ` +
-            `opacity 160ms linear ${160 + (shots.length - 1 - i) * CONTRACT.stagger}ms`;
+          `opacity 160ms linear ${160 + (shots.length - 1 - i) * CONTRACT.stagger}ms`;
 
         return (
           // Outer: the throw / contract (timed transition).
@@ -246,7 +246,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
               <ProjectVisual project={project} index={i} deployed sizes="(min-width: 1024px) 0px, 100vw" />
             </div>
 
-            <span className="font-mono text-sm font-bold text-blue">{pad(i + 1)}</span>
+            <span className="text-lg text-gray-500 font-bold">{pad(i + 1)} / {pad(projects.length)}</span>
             <h3 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">{project.title}</h3>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/80">{project.summary}</p>
             {project.stack.length > 0 && (
