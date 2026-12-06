@@ -1,5 +1,6 @@
 import { CHAT_HISTORY_LIMIT, CHAT_MAX_INPUT_CHARS, type ChatMessage } from "@/app/(home)/_helpers/chat";
-import { LlmError, runModel, type LlmMessage } from "./llm";
+import { LlmError, streamModel, type LlmMessage } from "./llm";
+import { ReplyExtractor } from "./replyStream";
 import { searchProfile } from "./rag";
 import { takeChatSlot, visitorKey } from "./rateLimit";
 
@@ -13,29 +14,23 @@ const SUGGESTION_COUNT = 6;
 /** Longest suggestion kept; they're shown as small chips. */
 const SUGGESTION_MAX_CHARS = 70;
 
-/** The reply as structured data, so the server (not the wording of the prompt) enforces the topic rule. */
-const REPLY_SCHEMA = {
-  type: "object",
-  properties: {
-    on_topic: {
-      type: "boolean",
-      description: "True only if the visitor's latest message is about Ayomide (or is a greeting or thanks).",
-    },
-    reply: { type: "string", description: "The answer to show the visitor. Empty when on_topic is false." },
-    suggestions: {
-      type: "array",
-      items: { type: "string" },
-      description: `Up to ${SUGGESTION_COUNT} short follow-up questions the visitor could ask next, about Ayomide, each under ${SUGGESTION_MAX_CHARS} characters.`,
-    },
-  },
-  required: ["on_topic", "reply", "suggestions"],
-};
+/**
+ * Pins down the JSON layout. JSON Mode can't be used while streaming, so this replaces it; on_topic comes first so
+ * the server knows whether to show the reply before the reply arrives.
+ */
+const FORMAT_RULES = [
+  "Output only one JSON object: no code fences and no text before or after it. Its keys, in this order:",
+  "on_topic: true or false, always written out;",
+  "reply: the reply text, or an empty string when on_topic is false;",
+  `suggestions: an array of up to ${SUGGESTION_COUNT} questions.`,
+  'The shape, for example: {"on_topic": true, "reply": "...", "suggestions": ["...?", "...?"]}',
+].join("\n");
 
 /** The instructions from CHAT_INSTRUCTIONS, plus the passages the RAG search found: the model's only facts. */
 function buildSystemPrompt(context: string) {
   const instructions = process.env.CHAT_INSTRUCTIONS?.trim();
   if (!instructions) throw new Error("CHAT_INSTRUCTIONS is not set (see .env.example).");
-  return `${instructions}\n\n<about_me>\n${context || "(No matching passages were found.)"}\n</about_me>`;
+  return `${instructions}\n\n${FORMAT_RULES}\n\n<about_me>\n${context || "(No matching passages were found.)"}\n</about_me>`;
 }
 
 function toApiMessages(history: ChatMessage[]): LlmMessage[] {
@@ -82,9 +77,11 @@ function cleanSuggestions(value: unknown): string[] {
 }
 
 /** The structured reply, or null if the model's output couldn't be read. */
-function parseReply(output: unknown): ParsedReply | null {
+function parseReply(output: string): ParsedReply | null {
   try {
-    const value = (typeof output === "string" ? JSON.parse(output) : output) as Record<string, unknown> | null;
+    // Tolerates code fences or stray words around the object.
+    const json = output.slice(output.indexOf("{"), output.lastIndexOf("}") + 1);
+    const value = JSON.parse(json) as Record<string, unknown> | null;
     if (value && typeof value.on_topic === "boolean" && typeof value.reply === "string") {
       return { on_topic: value.on_topic, reply: value.reply, suggestions: cleanSuggestions(value.suggestions) };
     }
@@ -110,21 +107,14 @@ export async function POST(request: Request) {
     );
   }
 
+  let tokens: AsyncGenerator<string>;
   try {
     const question = body.messages[body.messages.length - 1].text.trim();
     const context = await searchProfile(question);
-
-    const output = await runModel(
-      [{ role: "system", content: buildSystemPrompt(context) }, ...toApiMessages(body.messages)],
-      REPLY_SCHEMA,
-    );
-    const result = parseReply(output);
-
-    if (!result) return Response.json({ reply: "Hmm, I don't have an answer for that. Try asking another way." });
-    // Suggestions are only sent when there are enough to fill the panel; otherwise the page keeps its current ones.
-    const suggestions = result.suggestions.length >= 3 ? result.suggestions : undefined;
-    if (!result.on_topic) return Response.json({ reply: OFF_TOPIC_REPLY, suggestions });
-    return Response.json({ reply: result.reply.trim() || "Hmm, I don't have an answer for that.", suggestions });
+    tokens = await streamModel([
+      { role: "system", content: buildSystemPrompt(context) },
+      ...toApiMessages(body.messages),
+    ]);
   } catch (error) {
     if (error instanceof LlmError) {
       console.error(`Workers AI error ${error.status}:`, error.message);
@@ -140,4 +130,55 @@ export async function POST(request: Request) {
     }
     return Response.json({ error: "Something went wrong. Please try again." }, { status: 500 });
   }
+
+  return new Response(replyStream(tokens), {
+    headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+/**
+ * The answer as newline-delimited JSON: `{"delta": "..."}` lines while the reply is written, then one final
+ * `{"reply": "...", "suggestions": [...]}` line whose reply replaces the streamed text (it's the checked version,
+ * and the off-topic or error message when there is one).
+ */
+function replyStream(tokens: AsyncGenerator<string>): ReadableStream<Uint8Array> {
+  const encoder = new TextEncoder();
+  return new ReadableStream({
+    async start(controller) {
+      let open = true;
+      const send = (event: object) => {
+        if (!open) return;
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        } catch {
+          // The visitor went away; stop writing.
+          open = false;
+        }
+      };
+      const extractor = new ReplyExtractor();
+      try {
+        for await (const token of tokens) {
+          const delta = extractor.push(token);
+          if (delta) send({ delta });
+        }
+        send(finalReply(extractor.text));
+      } catch (error) {
+        console.error("Chat stream error:", error);
+        send({ reply: "Something went wrong. Please try again." });
+      }
+      if (open) controller.close();
+    },
+    async cancel() {
+      await tokens.return(undefined);
+    },
+  });
+}
+
+function finalReply(output: string) {
+  const result = parseReply(output);
+  if (!result) return { reply: "Hmm, I don't have an answer for that. Try asking another way." };
+  // Suggestions are only sent when there are enough to fill the panel; otherwise the page keeps its current ones.
+  const suggestions = result.suggestions.length >= 3 ? result.suggestions : undefined;
+  if (!result.on_topic) return { reply: OFF_TOPIC_REPLY, suggestions };
+  return { reply: result.reply.trim() || "Hmm, I don't have an answer for that.", suggestions };
 }

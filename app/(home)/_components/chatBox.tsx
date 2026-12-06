@@ -101,7 +101,8 @@ export default function ChatBox() {
             </div>
           );
         })}
-        {pending && <TypingBubble variant={seen.assistant} />}
+        {/* Until the first words of the answer arrive; then the answer's own bubble takes over. */}
+        {pending && messages.at(-1)?.role === "user" && <TypingBubble variant={seen.assistant} />}
       </div>
 
       {/*
