@@ -14,7 +14,7 @@ export function useChat(openingQuestion: string) {
     { id: "opening", role: "user", text: openingQuestion },
   ]);
   const [pending, setPending] = useState(true);
-  /** Follow-up questions from the latest AI reply; null until the AI has suggested any. */
+  /** Follow-up questions from the latest AI reply to a visitor's question; null until then. */
   const [suggestions, setSuggestions] = useState<string[] | null>(null);
   const openedRef = useRef(false);
 
@@ -22,7 +22,8 @@ export function useChat(openingQuestion: string) {
   function sendOpening() {
     if (openedRef.current) return;
     openedRef.current = true;
-    void fetchReply(messages);
+    // The starter suggestions stay until the visitor asks something themselves.
+    void fetchReply(messages, { keepSuggestions: true });
   }
 
   function send(raw: string) {
@@ -35,7 +36,7 @@ export function useChat(openingQuestion: string) {
   }
 
   // Not cancelled when the page is hidden: Next keeps its state, so the answer is there when the visitor returns.
-  async function fetchReply(history: ChatMessage[]) {
+  async function fetchReply(history: ChatMessage[], { keepSuggestions = false } = {}) {
     const id = newId();
     /** Shows `text` as the reply: adds the bubble the first time, then updates it in place. */
     const show = (text: string) =>
@@ -45,6 +46,7 @@ export function useChat(openingQuestion: string) {
           : [...current, { id, role: "assistant", text }],
       );
     const applySuggestions = (value: unknown) => {
+      if (keepSuggestions) return;
       const next = Array.isArray(value) ? value.filter((s): s is string => typeof s === "string") : [];
       // A reply without suggestions (an error, say) leaves the current ones in place.
       if (next.length > 0) setSuggestions(next);

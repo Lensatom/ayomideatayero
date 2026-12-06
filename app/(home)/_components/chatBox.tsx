@@ -8,7 +8,7 @@ import TypingBubble from "./typingBubble";
 
 /** Already asked when the chat appears, and answered by the AI. */
 const OPENING_QUESTION = "Who is Ayomide?";
-/** Starter questions, shown until the AI first replies. */
+/** Starter questions, shown until the AI answers the visitor's first question. */
 const SUGGESTIONS = [
   "How does Ayomide use AI?",
   "What's Ayomide's tech stack?",
@@ -61,7 +61,7 @@ export default function ChatBox() {
     setDraft("");
   }
 
-  // Once the AI has answered, its follow-up questions replace the starter list.
+  // Once the AI has answered a question the visitor asked, its follow-up questions replace the starter list.
   const pool = aiSuggestions ?? SUGGESTIONS;
   const asked = new Set(messages.filter((m) => m.role === "user").map((m) => normalize(m.text)));
   const unasked = pool.filter((s) => !asked.has(normalize(s)));
@@ -106,8 +106,8 @@ export default function ChatBox() {
       </div>
 
       {/*
-        Always on screen, above the input: the starter questions until the AI first replies, then the follow-ups it
-        suggests with each answer. Questions already asked drop out; once all are used, they all return.
+        Always on screen, above the input: the starter questions until the AI answers the visitor's first question,
+        then the follow-ups it suggests with each answer. Questions already asked drop out; once all are used, they all return.
         Keyed by text, so each new question pops in (one after another) while unchanged ones stay put.
       */}
       <div className="mt-2 flex flex-wrap gap-3 py-2">
