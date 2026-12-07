@@ -70,7 +70,7 @@ export default function ChatBox() {
   const seen: Record<ChatRole, number> = { assistant: 0, user: 0 };
 
   return (
-    <div className="flex h-[min(680px,75svh)] min-h-[440px] w-full flex-col">
+    <div className="flex h-[min(680px,75svh)] min-h-[400px] w-full flex-col">
       {/* <p className="flex items-center gap-3 font-mono text-sm font-bold uppercase tracking-wider">
         <span className="relative flex size-2.5">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-paper opacity-75" />
@@ -109,8 +109,10 @@ export default function ChatBox() {
         Always on screen, above the input: the starter questions until the AI answers the visitor's first question,
         then the follow-ups it suggests with each answer. Questions already asked drop out; once all are used, they all return.
         Keyed by text, so each new question pops in (one after another) while unchanged ones stay put.
+        On phones they sit in one row that scrolls sideways, running off the screen edge to show there's more, so
+        the input stays on screen; from sm up they wrap.
       */}
-      <div className="mt-2 flex flex-wrap gap-3 py-2">
+      <div className="-mx-4 mt-2 flex gap-3 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {suggestions.map((s, i) => (
           <button
             key={s}
@@ -118,7 +120,7 @@ export default function ChatBox() {
             onClick={() => submit(s)}
             disabled={pending}
             style={{ animationDelay: `${i * 60}ms` }}
-            className={`suggestion-in cursor-pointer rounded-full bg-paper/40 hover:bg-paper/70 text-ink/80 px-3.5 py-1 text-sm font-medium transition-[rotate,translate] hover:rotate-0 hover:-translate-y-0.5 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 ${TILTS[i % TILTS.length]}`}
+            className={`suggestion-in shrink-0 cursor-pointer whitespace-nowrap rounded-full bg-paper/40 hover:bg-paper/70 text-ink/80 px-3.5 py-1 text-sm font-medium transition-[rotate,translate] hover:rotate-0 hover:-translate-y-0.5 active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-50 ${TILTS[i % TILTS.length]}`}
           >
             {s}
           </button>

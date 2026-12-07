@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Screens too short for the roomy desktop spacing (landscape laptops, small windows). */
+@custom-variant short {
+  @media (max-height: 820px) {
+    @slot;
+  }
+}
+
 :root {
   --paper: #ffffff;
   --blue: #5b7cff;

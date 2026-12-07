@@ -23,7 +23,11 @@ export type Project = {
    * screenshot or recording: it gets a tall card and is shown whole.
    */
   screenshots?: Screenshot[];
+  /** How the screenshots are arranged in the collage; cycles through the layouts when left out. */
+  layout?: CollageLayout;
 };
+
+export type CollageLayout = "cascade" | "fan" | "diagonal" | "stack" | "split";
 
 export type Screenshot = string | { src: string; phone: true };
 
@@ -71,11 +75,13 @@ export const PROJECTS: Project[] = [
     title: "Collaborative Editor",
     summary:
       "A collaborative document editor where several people can edit the same document at once. Edits are merged with CRDTs (conflict-free replicated data types), and a sync server relays them between everyone on the document, so concurrent changes never conflict and every copy ends up identical.",
+    // The editing GIF leads: it shows the product working. The landing page and notebook list support it.
     screenshots: [
-      "/projects/collaborative-editor/screenshot-1.png",
       "/projects/collaborative-editor/screenshot-2.gif",
+      "/projects/collaborative-editor/screenshot-1.png",
       "/projects/collaborative-editor/screenshot-3.png",
     ],
+    layout: "cascade",
     stack: [],
     href: "#",
     repos: [
@@ -87,11 +93,15 @@ export const PROJECTS: Project[] = [
     title: "Portfolio Website",
     summary:
       "This site. Built with Next.js and React, it pairs playful interactive sections with an AI chat that answers questions about me, grounded in my own profile through retrieval on Cloudflare Workers AI, and a blog published from a separate admin app.",
+    // The AI chat leads: it's the standout feature, and its blue stands out from this section's pale background
+    // (the hero shares that background, so it reads better as a smaller card).
     screenshots: [
-      "/projects/portfolio-website/screenshot-1.png",
       "/projects/portfolio-website/screenshot-2.png",
+      "/projects/portfolio-website/screenshot-1.png",
       "/projects/portfolio-website/screenshot-3.png",
     ],
+    // Side by side, so no shot hides another.
+    layout: "split",
     stack: [],
     repos: [{ label: "Website", href: "https://github.com/Lensatom/ayomideatayero" }],
   },
@@ -105,6 +115,8 @@ export const PROJECTS: Project[] = [
       // TODO: placeholder; swap for the phone screen recording of a QR check-in (screenshot-3.gif).
       { src: "/projects/microwd/screenshot-3.svg", phone: true },
     ],
+    // Dashboard in the middle, the form tucked top-left, the phone in front at the bottom-right.
+    layout: "diagonal",
     stack: [],
     href: "#",
     repos: [
@@ -116,11 +128,13 @@ export const PROJECTS: Project[] = [
     title: "Uclid",
     summary:
       "A maths game that tests how quickly you can solve simple arithmetic. Play on your own, or race other players head-to-head in multiplayer.",
+    // A game in progress leads; the home page and the multiplayer room support it.
     screenshots: [
-      "/projects/uclid/screenshot-1.png",
       "/projects/uclid/screenshot-2.png",
+      "/projects/uclid/screenshot-1.png",
       "/projects/uclid/screenshot-3.png",
     ],
+    layout: "cascade",
     stack: [],
     href: "#",
     repos: [{ label: "Uclid", href: "#" }],

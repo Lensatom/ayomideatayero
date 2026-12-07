@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 import { TagList } from "@/app/_components/ui/tagList";
-import type { Project } from "../_helpers/content";
+import type { CollageLayout, Project } from "../_helpers/content";
 import { useActiveIndex, useCollageSpread } from "../_hooks";
 import RepoLinks from "./repoLinks";
 
@@ -47,41 +47,44 @@ type Slot = {
 };
 
 /**
- * Arrangements, cycled per project so neighbouring projects never look alike. Slot order matches the
- * screenshots' order (the first screenshot is the main one); with fewer screenshots, the first slots are used.
+ * Arrangements. A project picks one with `layout`; otherwise they're cycled per project so neighbours never look
+ * alike. Slot order matches the screenshots' order (the first screenshot is the main one); with fewer screenshots,
+ * the first slots are used.
  */
-const ARRANGEMENTS: Slot[][] = [
-  // Cascade: main shot top-left, one overlapping bottom-right, a small one tucked top-right.
-  [
+const ARRANGEMENTS: Record<CollageLayout, Slot[]> = {
+  // Main shot top-left, one overlapping bottom-right, a small one tucked top-right.
+  cascade: [
     { x: -11, y: -12, w: 68, rotate: 0, z: 0, spread: { x: -14, y: -10, rotate: -3 } },
     { x: 16, y: 18, w: 56, rotate: 2, z: 1, spread: { x: 12, y: 14, rotate: 4 } },
     { x: 26, y: -22, w: 34, rotate: -3, z: 2, spread: { x: 22, y: -26, rotate: -6 } },
   ],
-  // Fan: three cards held like a hand of cards, main one in front.
-  [
+  // Three cards held like a hand of cards, main one in front.
+  fan: [
     { x: 0, y: -4, w: 56, rotate: 0, z: 2, spread: { x: 0, y: -12, rotate: 0 } },
     { x: -18, y: 4, w: 52, rotate: -8, z: 0, spread: { x: -16, y: 4, rotate: -5 } },
     { x: 18, y: 6, w: 52, rotate: 7, z: 1, spread: { x: 16, y: 6, rotate: 5 } },
   ],
-  // Diagonal: main shot in the middle, small one top-left, medium one bottom-right.
-  [
+  // Main shot in the middle, small one top-left, medium one bottom-right.
+  diagonal: [
     { x: -8, y: 6, w: 66, rotate: -2, z: 0, spread: { x: -6, y: 6, rotate: -2 } },
     { x: -28, y: -26, w: 36, rotate: -4, z: 1, spread: { x: -20, y: -24, rotate: -5 } },
     { x: 24, y: 22, w: 44, rotate: 3, z: 2, spread: { x: 20, y: 22, rotate: 5 } },
   ],
-  // Stack: three same-size cards offset like a pile of prints, main one on top.
-  [
+  // Three same-size cards offset like a pile of prints, main one on top.
+  stack: [
     { x: 8, y: 12, w: 62, rotate: 1, z: 2, spread: { x: 8, y: 10, rotate: 2 } },
     { x: -4, y: -2, w: 62, rotate: -2, z: 1, spread: { x: -4, y: -4, rotate: -2 } },
     { x: -16, y: -16, w: 62, rotate: -5, z: 0, spread: { x: -14, y: -16, rotate: -5 } },
   ],
-  // Split: main shot on the left, two smaller ones stacked on the right.
-  [
+  // Main shot on the left, two smaller ones stacked on the right.
+  split: [
     { x: -16, y: 0, w: 56, rotate: -2, z: 0, spread: { x: -12, y: 0, rotate: -3 } },
     { x: 22, y: -18, w: 40, rotate: 3, z: 1, spread: { x: 18, y: -18, rotate: 5 } },
     { x: 24, y: 20, w: 40, rotate: -2, z: 2, spread: { x: 18, y: 18, rotate: -4 } },
   ],
-];
+};
+
+const LAYOUT_CYCLE = Object.keys(ARRANGEMENTS) as CollageLayout[];
 
 /** Contract: cards are pulled into a small pile at the centre and vanish (staggered, last card first). */
 const CONTRACT = { duration: 320, ease: "cubic-bezier(0.55, 0, 1, 0.45)", stagger: 30 };
@@ -106,7 +109,7 @@ function ScreenshotCollage({
   sizes: string;
 }) {
   const shots = (project.screenshots ?? []).slice(0, 3);
-  const slots = ARRANGEMENTS[index % ARRANGEMENTS.length];
+  const slots = ARRANGEMENTS[project.layout ?? LAYOUT_CYCLE[index % LAYOUT_CYCLE.length]];
 
   return (
     <div className="relative size-full" style={{ containerType: "size" }}>
@@ -137,7 +140,8 @@ function ScreenshotCollage({
           >
             {/* Inner: the scroll-driven drift (follows the scroll directly, no transition). */}
             <div
-              className="relative size-full overflow-hidden rounded-md will-change-transform"
+              // A thin border gives light screenshots an edge against the pale section; phone shots draw their own frame.
+              className={`relative size-full overflow-hidden rounded-md will-change-transform ${phone ? "" : "border border-ink/15"}`}
               style={{
                 transform:
                   `translate(calc(var(--spread, 0) * ${slot.spread.x}%), calc(var(--spread, 0) * ${slot.spread.y}%)) ` +
