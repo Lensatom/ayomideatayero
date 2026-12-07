@@ -137,7 +137,19 @@ body {
   transform-origin: left center;
 }
 
+/* The leaderboard prompt rises over the bottom of the board once the confetti has had its moment. */
+@keyframes puzzle-prompt-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .puzzle-prompt-in {
+    animation: puzzle-prompt-in 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 900ms backwards;
+  }
+
   .puzzle-tile-pop {
     animation: puzzle-tile-pop 420ms ease-out var(--pop-delay, 0ms) both;
   }

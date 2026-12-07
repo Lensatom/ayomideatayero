@@ -66,7 +66,12 @@ export type Pastime = {
   blurb: string;
 };
 
-export type Social = { label: string; href: string };
+export type Social = {
+  label: string;
+  href: string;
+  /** What the contact dialog shows for it, e.g. the email address or "github.com/you". */
+  display?: string;
+};
 
 // TODO: add each project's tech stack, replace the "#" links with the real URLs (href = live site,
 // repos = source code), and swap the placeholder screenshots in /public/projects/<project>/ for real ones.
@@ -187,7 +192,7 @@ export const LEISURE: Pastime[] = [
 export const RESUME_HREF = "#";
 
 export const SOCIALS: Social[] = [
-  { label: "GitHub", href: "#" },
+  { label: "GitHub", href: "https://github.com/Lensatom", display: "github.com/Lensatom" },
   { label: "LinkedIn", href: "#" },
   { label: "Email", href: "#" },
 ];

@@ -1,4 +1,4 @@
-import { SlidingPuzzle } from "../_components";
+import { ContactDialog, SlidingPuzzle } from "../_components";
 import { Button } from "@/app/_components/ui/button";
 
 export function Hero() {
@@ -32,9 +32,7 @@ export function Hero() {
             <Button href="#projects" variant="primary" size="lg">
               View my work →
             </Button>
-            <Button href="#contact" variant="secondary" size="lg">
-              Get in touch
-            </Button>
+            <ContactDialog />
           </div>
         </div>
 

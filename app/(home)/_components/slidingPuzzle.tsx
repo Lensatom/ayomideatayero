@@ -190,6 +190,19 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
 
         {celebrating && <SolveCelebration />}
 
+        {offeredSolve && place !== null && !leaderboardOpen && (
+          <RecordPrompt
+            key={offeredSolve.ticket}
+            place={place}
+            timeMs={offeredSolve.timeMs}
+            onSubmit={addToLeaderboard}
+            onDismiss={() => {
+              setHandledSolve(offeredSolve);
+              gridRef.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
+
         {leaderboardOpen && (
           <LeaderboardPanel
             scores={leaderboard.scores}
@@ -205,9 +218,10 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      {/* The message wraps onto more lines when it's long; the buttons always stay on the first. */}
+      <div className="mt-4 flex items-center justify-between gap-3">
         <span
-          className="font-mono text-sm font-bold text-ink/70"
+          className="min-w-0 flex-1 font-mono text-sm font-bold text-ink/70"
           aria-live={running ? "off" : "polite"}
         >
           {celebrating ? (
@@ -216,7 +230,7 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
             status
           )}
         </span>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 gap-2">
           {showReset ? (
             <Button variant="secondary" size="xs" onClick={reset} disabled={busy} className="rounded-full! border!">
               ↻ Reset
@@ -256,16 +270,6 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
           </Button>
         </div>
       </div>
-
-      {offeredSolve && place !== null && (
-        <RecordPrompt
-          key={offeredSolve.ticket}
-          place={place}
-          timeMs={offeredSolve.timeMs}
-          onSubmit={addToLeaderboard}
-          onDismiss={() => setHandledSolve(offeredSolve)}
-        />
-      )}
     </div>
   );
 }
