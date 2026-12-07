@@ -1,8 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/app/_components/ui/button";
-import { EASE, FADE_MS, MANUAL_SLIDE_MS, formatTime, neighbours } from "../_helpers";
-import { useSlidingPuzzle } from "../_hooks";
+import {
+  EASE,
+  FADE_MS,
+  MANUAL_SLIDE_MS,
+  NUMBER_OPACITY,
+  NUMBER_OPACITY_PLACED,
+  formatTime,
+  leaderboardPlace,
+  neighbours,
+  type Score,
+  type Solve,
+} from "../_helpers";
+import { useLeaderboard, useSlidingPuzzle } from "../_hooks";
+import { LeaderboardPanel, RecordPrompt } from "./puzzleLeaderboard";
 
 type Props = {
   src: string;
@@ -11,6 +24,13 @@ type Props = {
 };
 
 export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }: Props) {
+  const leaderboard = useLeaderboard(size);
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
+  /** The player's entry, highlighted after they add it. */
+  const [highlight, setHighlight] = useState<Score | null>(null);
+  /** The solve the player has already added or declined, so it isn't offered again. */
+  const [handledSolve, setHandledSolve] = useState<Solve | null>(null);
+
   const {
     board,
     emptyTile,
@@ -18,6 +38,7 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
     busy,
     scrambled,
     userSolved,
+    solve,
     elapsed,
     running,
     stepMs,
@@ -27,13 +48,39 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
     reset,
     onKeyDown,
     tileHandlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel },
-  } = useSlidingPuzzle(size);
+  } = useSlidingPuzzle(size, { deal: leaderboard.takeGame });
   const whole = !scrambled && !busy;
 
   const showReset = scrambled && mode !== "shuffling";
   const tilePct = 100 / size;
   const slideMs = busy ? Math.round(stepMs * 0.9) : MANUAL_SLIDE_MS;
   const gap = board.indexOf(emptyTile);
+
+  const offeredSolve = solve && solve !== handledSolve && leaderboard.enabled ? solve : null;
+  const place = offeredSolve && leaderboard.scores ? leaderboardPlace(leaderboard.scores, offeredSolve.timeMs) : null;
+
+  function startGame() {
+    setLeaderboardOpen(false);
+    setHighlight(null);
+    // Fresh times, so a solve can be checked against the leaderboard the moment it's done.
+    void leaderboard.load();
+    void shuffle();
+  }
+
+  function toggleLeaderboard() {
+    if (!leaderboardOpen) void leaderboard.load();
+    setLeaderboardOpen(!leaderboardOpen);
+  }
+
+  async function addToLeaderboard(name: string) {
+    if (!offeredSolve) return null;
+    const error = await leaderboard.submit(offeredSolve, name);
+    if (error) return error;
+    setHandledSolve(offeredSolve);
+    setHighlight({ name, timeMs: offeredSolve.timeMs, moves: offeredSolve.moves.length, createdAt: "" });
+    setLeaderboardOpen(true);
+    return null;
+  }
 
   const status =
     mode === "shuffling"
@@ -108,10 +155,16 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
                   }}
                 >
                   <span
-                    className="absolute left-0 top-0 bg-blue px-1.5 py-0.5 font-mono text-[11px] font-bold leading-none text-paper"
-                    style={{ opacity: whole ? 0 : 1, transition: `opacity ${FADE_MS}ms` }}
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono font-bold leading-none text-paper"
+                    style={{
+                      containerType: "size",
+                      opacity: whole ? 0 : tile === position ? NUMBER_OPACITY_PLACED : NUMBER_OPACITY,
+                      transition: `opacity ${FADE_MS}ms`,
+                    }}
                   >
+                    <span style={{ fontSize: "75cqmin", WebkitTextStroke: "0.03em var(--ink)" }}>
                     {tile + 1}
+                    </span>
                   </span>
                 </span>
               </button>
@@ -126,6 +179,20 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
             </div>
           )}
         </div>
+
+        {leaderboardOpen && (
+          <LeaderboardPanel
+            scores={leaderboard.scores}
+            enabled={leaderboard.enabled}
+            loadError={leaderboard.loadError}
+            highlight={highlight}
+            onRetry={() => void leaderboard.load()}
+            onClose={() => {
+              setLeaderboardOpen(false);
+              gridRef.current?.focus({ preventScroll: true });
+            }}
+          />
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -138,14 +205,28 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
         <div className="flex flex-wrap gap-3">
           {showReset ? (
             <Button variant="secondary" size="sm" onClick={reset} disabled={busy}>
-              ✓ Reset
+              ↻ Reset
             </Button>
           ) : (
-            <Button variant="secondary" size="sm" onClick={shuffle} disabled={busy}>
-              ↻ Shuffle
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={startGame}
+              onPointerEnter={leaderboard.prefetchGame}
+              onFocus={leaderboard.prefetchGame}
+              disabled={busy}
+            >
+              Shuffle
             </Button>
           )}
-          <Button variant="secondary" size="icon-sm" aria-label="Leaderboard" title="Leaderboard">
+          <Button
+            variant="secondary"
+            size="icon-sm"
+            aria-label="Leaderboard"
+            aria-expanded={leaderboardOpen}
+            title="Leaderboard"
+            onClick={toggleLeaderboard}
+          >
             <svg
               viewBox="0 0 24 24"
               className="size-5 text-ink/80"
@@ -159,6 +240,16 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
           </Button>
         </div>
       </div>
+
+      {offeredSolve && place !== null && (
+        <RecordPrompt
+          key={offeredSolve.ticket}
+          place={place}
+          timeMs={offeredSolve.timeMs}
+          onSubmit={addToLeaderboard}
+          onDismiss={() => setHandledSolve(offeredSolve)}
+        />
+      )}
     </div>
   );
 }

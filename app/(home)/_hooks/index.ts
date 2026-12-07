@@ -9,6 +9,7 @@ export { usePointerSamples } from "./usePointerSamples";
 export { useVisibleFrameLoop } from "./useVisibleFrameLoop";
 
 // Sliding puzzle
+export { useLeaderboard } from "./useLeaderboard";
 export { useMovePlayback } from "./useMovePlayback";
 export { usePuzzleBoard } from "./usePuzzleBoard";
 export { useSlidingPuzzle } from "./useSlidingPuzzle";

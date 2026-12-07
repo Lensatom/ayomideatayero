@@ -18,10 +18,13 @@ export function useStopwatch(tickMs = CLOCK_TICK_MS) {
     setRunning(true);
   }
 
-  /** Stops the timer; pass `at` to record the exact finish time. */
+  /** Stops the timer; pass `at` to record the exact finish time, which is also returned. */
   function stop(at?: number) {
     setRunning(false);
-    if (at !== undefined) setElapsed(at - startedAtRef.current);
+    if (at === undefined) return undefined;
+    const total = at - startedAtRef.current;
+    setElapsed(total);
+    return total;
   }
 
   function clear() {

@@ -7,6 +7,9 @@ export const MANUAL_SLIDE_MS = 150;
 export const DRAG_COMMIT = 0.3;
 export const TAP_SLOP_PX = 6;
 export const FADE_MS = 220;
+/** Opacity of the big number over a tile that's out of place, and over one already in its right spot. */
+export const NUMBER_OPACITY = 0.5;
+export const NUMBER_OPACITY_PLACED = 0.15;
 export const EASE = "cubic-bezier(0.25, 0.8, 0.35, 1)";
 export const CLOCK_TICK_MS = 100;
 

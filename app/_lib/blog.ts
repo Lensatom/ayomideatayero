@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { Post } from "@/app/(home)/_helpers/content";
+import { d1Query } from "./d1";
 
 /**
  * Published blog posts, read from the Cloudflare D1 database the admin app writes to.
@@ -27,36 +28,9 @@ type Row = {
   content_html?: string;
 };
 
-function configured() {
-  const { CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID, CLOUDFLARE_D1_TOKEN } = process.env;
-  return CLOUDFLARE_ACCOUNT_ID && CLOUDFLARE_D1_DATABASE_ID && CLOUDFLARE_D1_TOKEN
-    ? { account: CLOUDFLARE_ACCOUNT_ID, database: CLOUDFLARE_D1_DATABASE_ID, token: CLOUDFLARE_D1_TOKEN }
-    : null;
-}
-
-/** One SELECT over D1's HTTP API. Returns null (not throw) when D1 is unconfigured or unreachable. */
-async function query<T>(sql: string, params: unknown[] = []): Promise<T[] | null> {
-  const config = configured();
-  if (!config) {
-    console.warn("[blog] D1 env vars are not set; showing no posts. See .env.example.");
-    return null;
-  }
-  try {
-    const res = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${config.account}/d1/database/${config.database}/query`,
-      {
-        method: "POST",
-        headers: { Authorization: `Bearer ${config.token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ sql, params }),
-      },
-    );
-    const body = (await res.json()) as { success: boolean; errors?: { message: string }[]; result?: { results: T[] }[] };
-    if (!res.ok || !body.success) throw new Error(body.errors?.map((e) => e.message).join("; ") || `HTTP ${res.status}`);
-    return body.result?.[0]?.results ?? [];
-  } catch (error) {
-    console.error("[blog] D1 query failed:", error);
-    return null;
-  }
+/** One SELECT, with the read-only token. Returns null when D1 is unconfigured or unreachable. */
+function query<T>(sql: string, params: unknown[] = []) {
+  return d1Query<T>(sql, params, { label: "blog" });
 }
 
 function parseTags(raw: string): string[] {
