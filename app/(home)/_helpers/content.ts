@@ -117,9 +117,9 @@ export const PROJECTS: Project[] = [
     summary:
       "A maths game that tests how quickly you can solve simple arithmetic. Play on your own, or race other players head-to-head in multiplayer.",
     screenshots: [
-      "/projects/uclid/screenshot-1.svg",
-      "/projects/uclid/screenshot-2.svg",
-      "/projects/uclid/screenshot-3.svg",
+      "/projects/uclid/screenshot-1.png",
+      "/projects/uclid/screenshot-2.png",
+      "/projects/uclid/screenshot-3.png",
     ],
     stack: [],
     href: "#",
