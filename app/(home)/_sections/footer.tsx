@@ -13,7 +13,10 @@ export function Footer() {
   return (
     <footer id="contact" className="bg-ink py-6 text-paper">
       <Container className="flex flex-col items-center justify-between gap-3 sm:flex-row">
-        <p className="font-mono text-sm">© <CopyrightYear /> Ayomide Atayero</p>
+        <p className="font-mono text-sm">
+          {/* Space Mono draws © small and raised, like a superscript; Space Grotesk's sits on the line. */}
+          <span className="font-sans">©</span> <CopyrightYear /> Ayomide Atayero
+        </p>
         <ul className="flex gap-6">
           {CONTACT_LINKS.map((s) => (
             <li key={s.label}>

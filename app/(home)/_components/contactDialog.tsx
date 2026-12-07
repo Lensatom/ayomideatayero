@@ -26,7 +26,7 @@ function ContactRow({ contact }: { contact: Social }) {
   }
 
   return (
-    <li className="flex items-center gap-2">
+    <li className="flex items-stretch gap-2">
       <a
         href={contact.href}
         {...(email ? {} : { target: "_blank", rel: "noreferrer" })}
@@ -48,7 +48,7 @@ function ContactRow({ contact }: { contact: Social }) {
           type="button"
           onClick={copy}
           aria-label={copied ? "Email address copied" : "Copy email address"}
-          className="h-full shrink-0 cursor-pointer self-stretch rounded-md border border-ink/10 bg-white px-3 font-mono text-xs font-bold transition-colors hover:border-blue hover:bg-wash hover:text-blue"
+          className="shrink-0 cursor-pointer rounded-md border border-ink/10 bg-white px-3 font-mono text-xs font-bold transition-colors hover:border-blue hover:bg-wash hover:text-blue"
         >
           {copied ? "Copied" : "Copy"}
         </button>

@@ -73,8 +73,8 @@ export type Social = {
   display?: string;
 };
 
-// TODO: add each project's tech stack, replace the "#" links with the real URLs (href = live site,
-// repos = source code), and swap the placeholder screenshots in /public/projects/<project>/ for real ones.
+// TODO: add each project's tech stack, replace the "#" live-site links (href) with the real URLs, and swap the
+// placeholder screenshots in /public/projects/<project>/ for real ones.
 export const PROJECTS: Project[] = [
   {
     title: "Collaborative Editor",
@@ -90,8 +90,12 @@ export const PROJECTS: Project[] = [
     stack: [],
     href: "#",
     repos: [
-      { label: "Client", description: "The editor in the browser", href: "#" },
-      { label: "Server", description: "Syncs CRDT updates between collaborators", href: "#" },
+      { label: "Client", description: "The editor in the browser", href: "https://github.com/Lensatom/crdt-client" },
+      {
+        label: "Server",
+        description: "Syncs CRDT updates between collaborators",
+        href: "https://github.com/Lensatom/crdt-server",
+      },
     ],
   },
   {
@@ -108,7 +112,14 @@ export const PROJECTS: Project[] = [
     // Side by side, so no shot hides another.
     layout: "split",
     stack: [],
-    repos: [{ label: "Website", href: "https://github.com/Lensatom/ayomideatayero" }],
+    repos: [
+      { label: "Website", description: "This site", href: "https://github.com/Lensatom/ayomideatayero" },
+      {
+        label: "RAG service",
+        description: "Finds the parts of my profile that answer each chat question",
+        href: "https://github.com/Lensatom/ayomideatayero-rag",
+      },
+    ],
   },
   {
     title: "Microwd",
@@ -125,8 +136,16 @@ export const PROJECTS: Project[] = [
     stack: [],
     href: "#",
     repos: [
-      { label: "Client", description: "The check-in app", href: "#" },
-      { label: "Server", description: "Issues rotating QR codes and validates check-ins", href: "#" },
+      {
+        label: "Client",
+        description: "The web app: organisers' dashboard and attendee check-in",
+        href: "https://github.com/Lensatom/microwd-webapp",
+      },
+      {
+        label: "Server",
+        description: "Issues rotating QR codes and validates check-ins",
+        href: "https://github.com/Lensatom/microwd-backend",
+      },
     ],
   },
   {
@@ -142,7 +161,7 @@ export const PROJECTS: Project[] = [
     layout: "cascade",
     stack: [],
     href: "#",
-    repos: [{ label: "Uclid", href: "#" }],
+    repos: [{ label: "Uclid", href: "https://github.com/Lensatom/uclid" }],
   },
 ];
 
@@ -187,12 +206,10 @@ export const LEISURE: Pastime[] = [
   { title: "Hobby", blurb: "TODO: a sentence about it." },
 ];
 
-// TODO: your real links.
-
 export const SOCIALS: Social[] = [
-  { label: "GitHub", href: "https://github.com/Lensatom", display: "github.com/Lensatom" },
-  { label: "LinkedIn", href: "#" },
-  { label: "Email", href: "#" },
+  { label: "GitHub", href: "https://github.com/lensatom", display: "github.com/lensatom" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/lensatom/", display: "linkedin.com/in/lensatom" },
+  { label: "Email", href: "mailto:atayerotommiwa@gmail.com", display: "atayerotommiwa@gmail.com" },
 ];
 
 /** Email, then GitHub and LinkedIn: the order used in the header, footer and contact dialog. */
