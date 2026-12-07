@@ -24,6 +24,10 @@ type Props = {
   alt?: string;
 };
 
+/** One small outlined circle (not a filled dot) for the board's background pattern. */
+const RING =
+  "radial-gradient(circle, transparent 4px, color-mix(in srgb, var(--blue) 6%, transparent) 4.5px 6px, transparent 6.5px)";
+
 /** Delay between each diagonal of tiles in the solve ripple. */
 const TILE_POP_STAGGER_MS = 70;
 
@@ -117,7 +121,16 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
           onKeyDown={onKeyDown}
           className="relative aspect-square w-full overflow-hidden rounded-xl border-2 border-ink bg-sky shadow-brutal-lg outline-none focus-visible:ring-4 focus-visible:ring-blue focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
         >
-          <div className="bg-dots absolute inset-0 opacity-25" aria-hidden />
+          {/* Little rings in the site's blues, in staggered rows: the empty tray the tiles slide over. */}
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `${RING}, ${RING}`,
+              backgroundSize: "26px 26px",
+              backgroundPosition: "0 0, 13px 13px",
+            }}
+            aria-hidden
+          />
 
           {board.map((tile, position) => {
             const row = Math.floor(position / size);

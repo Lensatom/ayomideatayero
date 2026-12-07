@@ -188,8 +188,6 @@ export const LEISURE: Pastime[] = [
 ];
 
 // TODO: your real links.
-/** Link to your CV (e.g. "/resume.pdf" in /public). TODO: set it. */
-export const RESUME_HREF = "#";
 
 export const SOCIALS: Social[] = [
   { label: "GitHub", href: "https://github.com/Lensatom", display: "github.com/Lensatom" },
@@ -197,9 +195,8 @@ export const SOCIALS: Social[] = [
   { label: "Email", href: "#" },
 ];
 
-/** Email, GitHub, LinkedIn, then Resume: the order used in the header and footer. */
+/** Email, then GitHub and LinkedIn: the order used in the header, footer and contact dialog. */
 export const CONTACT_LINKS: Social[] = [
   ...SOCIALS.filter((l) => l.label === "Email"),
   ...SOCIALS.filter((l) => l.label !== "Email"),
-  { label: "Resume", href: RESUME_HREF },
 ];
