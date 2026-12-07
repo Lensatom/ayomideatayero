@@ -18,14 +18,12 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mt-6 flex items-center gap-3 font-mono text-base font-bold uppercase tracking-wider sm:text-lg">
+          <p className="mt-6 flex items-center gap-3 text-lg font-bold tracking-wider sm:text-lg">
             Fullstack Software Engineer
           </p>
 
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-ink/80">
-            I build fast, accessible interfaces and the reliable systems behind them — from
-            pixel-perfect React frontends to well-tested APIs and databases that scale. I care
-            about clean code, good DX, and shipping things people enjoy using.
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/80">
+            I build the parts of software you interact with and the systems that power them. Whichever side I'm on, the goal stays the same: software that's stable and feels seamless for everyone. And the process is what I enjoy most.
           </p>
 
           <div className="mt-10 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
