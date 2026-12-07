@@ -110,6 +110,43 @@ body {
   }
 }
 
+/* Sliding puzzle: solve celebration. Tiles ripple corner to corner (delay set inline); "Solved!" springs in below. */
+@keyframes puzzle-tile-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.1);
+    filter: brightness(1.15);
+  }
+}
+
+@keyframes puzzle-solved-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.1);
+  }
+}
+
+.puzzle-solved-pop {
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .puzzle-tile-pop {
+    animation: puzzle-tile-pop 420ms ease-out var(--pop-delay, 0ms) both;
+  }
+
+  .puzzle-solved-pop {
+    animation: puzzle-solved-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 200ms both;
+  }
+}
+
 /* ---------- Blog post body (HTML written by the admin's editor) ---------- */
 .post-body {
   font-size: 1.125rem;

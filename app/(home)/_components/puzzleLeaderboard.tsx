@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/app/_components/ui/button";
-import { LEADERBOARD_SIZE, NAME_MAX_CHARS, cleanName, formatTime, type Score } from "../_helpers";
+import { LEADERBOARD_SIZE, NAME_MAX_CHARS, cleanName, formatDuration, formatTime, type Score } from "../_helpers";
 
 const NAME_STORAGE_KEY = "puzzle-player-name";
 
@@ -53,7 +53,7 @@ export function LeaderboardPanel({ scores, enabled, loadError, highlight, onRetr
             <span className="w-6 shrink-0 text-right font-bold">{i === 0 ? "🏆" : `${i + 1}.`}</span>
             <span className="min-w-0 flex-1 truncate font-sans font-bold">{s.name}</span>
             <span className="shrink-0 opacity-70">{s.moves} moves</span>
-            <span className="w-14 shrink-0 text-right font-bold">{formatTime(s.timeMs)}</span>
+            <span className="w-16 shrink-0 text-right font-bold">{formatTime(s.timeMs)}</span>
           </li>
         ))}
       </ol>
@@ -139,7 +139,7 @@ export function RecordPrompt({ place, timeMs, onSubmit, onDismiss }: PromptProps
     >
       <p className="font-bold">{headline}</p>
       <p className="mt-1 text-sm text-ink/70">
-        You solved it in {formatTime(timeMs)}
+        You solved it in {formatDuration(timeMs)}
         {place === 1 ? ", the fastest time yet" : ""}. Add your name to the leaderboard?
       </p>
       <div className="mt-3 flex flex-wrap gap-2">

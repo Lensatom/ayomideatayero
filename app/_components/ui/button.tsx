@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
 type Variant = "primary" | "secondary";
-type Size = "sm" | "md" | "lg" | "icon-sm";
+type Size = "xs" | "sm" | "md" | "lg" | "icon-sm";
 
 type BaseProps = {
   variant?: Variant;
@@ -31,6 +31,7 @@ const large =
   "shadow-brutal hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[7px_7px_0_0_var(--ink)] active:translate-x-1 active:translate-y-1 active:shadow-none";
 
 const sizes: Record<Size, string> = {
+  xs: `${outline} px-3 py-1 font-mono text-xs`,
   sm: `${outline} px-4 py-1.5 font-mono text-sm`,
   md: `${large} px-5 py-2.5 text-base`,
   lg: `${large} px-7 py-3.5 text-lg`,

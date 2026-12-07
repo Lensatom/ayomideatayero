@@ -7,7 +7,7 @@ import {
   FADE_MS,
   MANUAL_SLIDE_MS,
   NUMBER_OPACITY,
-  NUMBER_OPACITY_PLACED,
+  formatDuration,
   formatTime,
   leaderboardPlace,
   neighbours,
@@ -16,12 +16,25 @@ import {
 } from "../_helpers";
 import { useLeaderboard, useSlidingPuzzle } from "../_hooks";
 import { LeaderboardPanel, RecordPrompt } from "./puzzleLeaderboard";
+import SolveCelebration from "./solveCelebration";
 
 type Props = {
   src: string;
   size?: number;
   alt?: string;
 };
+
+/** Delay between each diagonal of tiles in the solve ripple. */
+const TILE_POP_STAGGER_MS = 70;
+
+/** What to say when the player finishes, depending on how quick they were. */
+function solvedMessage(ms: number) {
+  const time = formatDuration(ms);
+  if (ms < 15_000) return `Wow, just ${time}. That was quick!`;
+  if (ms < 45_000) return `Nicely done! ${time}.`;
+  if (ms < 120_000) return `You got it in ${time}!`;
+  return `Got there in ${time}. Nice!`;
+}
 
 export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }: Props) {
   const leaderboard = useLeaderboard(size);
@@ -55,6 +68,8 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
   const tilePct = 100 / size;
   const slideMs = busy ? Math.round(stepMs * 0.9) : MANUAL_SLIDE_MS;
   const gap = board.indexOf(emptyTile);
+  /** The player just solved it: the tiles ripple and the celebration plays. */
+  const celebrating = userSolved && whole;
 
   const offeredSolve = solve && solve !== handledSolve && leaderboard.enabled ? solve : null;
   const place = offeredSolve && leaderboard.scores ? leaderboardPlace(leaderboard.scores, offeredSolve.timeMs) : null;
@@ -143,11 +158,11 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
                 }}
               >
                 <span
-                  className={`absolute inset-0.5 block overflow-hidden rounded-md border-2 border-ink ${movable
-                    ? "group-hover:brightness-90"
-                    : ""
-                    }`}
+                  className={`absolute inset-0.5 block overflow-hidden rounded-md border-2 border-ink ${
+                    celebrating ? "puzzle-tile-pop" : ""
+                  } ${movable ? "group-hover:brightness-90" : ""}`}
                   style={{
+                    ["--pop-delay" as string]: `${(row + col) * TILE_POP_STAGGER_MS}ms`,
                     transition: "filter 120ms ease-out",
                     backgroundImage: `url(${src})`,
                     backgroundSize: `${size * 100}% ${size * 100}%`,
@@ -158,12 +173,12 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
                     className="pointer-events-none absolute inset-0 flex items-center justify-center font-mono font-bold leading-none text-paper"
                     style={{
                       containerType: "size",
-                      opacity: whole ? 0 : tile === position ? NUMBER_OPACITY_PLACED : NUMBER_OPACITY,
+                      opacity: whole ? 0 : NUMBER_OPACITY,
                       transition: `opacity ${FADE_MS}ms`,
                     }}
                   >
                     <span style={{ fontSize: "75cqmin", WebkitTextStroke: "0.03em var(--ink)" }}>
-                    {tile + 1}
+                      {tile + 1}
                     </span>
                   </span>
                 </span>
@@ -171,14 +186,9 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
             );
           })}
 
-          {userSolved && whole && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-              <span className="rotate-[-3deg] rounded-lg border-2 border-ink bg-blue shadow-brutal px-4 py-1 text-lg font-bold text-paper">
-                Solved in {formatTime(elapsed)}!
-              </span>
-            </div>
-          )}
         </div>
+
+        {celebrating && <SolveCelebration />}
 
         {leaderboardOpen && (
           <LeaderboardPanel
@@ -200,21 +210,26 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
           className="font-mono text-sm font-bold text-ink/70"
           aria-live={running ? "off" : "polite"}
         >
-          {status}
+          {celebrating ? (
+            <span className="puzzle-solved-pop inline-block text-ink">{solvedMessage(elapsed)}</span>
+          ) : (
+            status
+          )}
         </span>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-2">
           {showReset ? (
-            <Button variant="secondary" size="sm" onClick={reset} disabled={busy}>
+            <Button variant="secondary" size="xs" onClick={reset} disabled={busy} className="rounded-full! border!">
               ↻ Reset
             </Button>
           ) : (
             <Button
               variant="secondary"
-              size="sm"
+              size="xs"
               onClick={startGame}
               onPointerEnter={leaderboard.prefetchGame}
               onFocus={leaderboard.prefetchGame}
               disabled={busy}
+              className="rounded-full! border!"
             >
               Shuffle
             </Button>
@@ -226,6 +241,7 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
             aria-expanded={leaderboardOpen}
             title="Leaderboard"
             onClick={toggleLeaderboard}
+            className="rounded-full! border!"
           >
             <svg
               viewBox="0 0 24 24"
