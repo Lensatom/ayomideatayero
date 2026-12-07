@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { TagList } from "@/app/_components/ui/tagList";
 import type { Project } from "../_helpers/content";
 import { useActiveIndex, useCollageSpread } from "../_hooks";
+import RepoLinks from "./repoLinks";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -109,7 +110,8 @@ function ScreenshotCollage({
 
   return (
     <div className="relative size-full" style={{ containerType: "size" }}>
-      {shots.map((src, i) => {
+      {shots.map((shot, i) => {
+        const { src, phone = false } = typeof shot === "string" ? { src: shot } : shot;
         const slot = slots[i];
         const transition = deployed
           ? `transform ${THROW.duration}ms ${THROW.ease} ${THROW.delay + i * THROW.stagger}ms, ` +
@@ -121,9 +123,10 @@ function ScreenshotCollage({
           // Outer: the throw / contract (timed transition).
           <div
             key={src}
-            className="absolute left-1/2 top-1/2 aspect-[16/10]"
+            className={`absolute left-1/2 top-1/2 ${phone ? "aspect-[9/19]" : "aspect-[16/10]"}`}
             style={{
-              width: `${slot.w}cqw`,
+              // A phone card is narrow and tall: about the height of a landscape card 1.5x the slot's width.
+              width: `${phone ? slot.w * 0.45 : slot.w}cqw`,
               zIndex: slot.z,
               opacity: deployed ? 1 : 0,
               transform: deployed
@@ -134,7 +137,7 @@ function ScreenshotCollage({
           >
             {/* Inner: the scroll-driven drift (follows the scroll directly, no transition). */}
             <div
-              className="relative size-full overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-brutal will-change-transform"
+              className="relative size-full overflow-hidden rounded-md will-change-transform"
               style={{
                 transform:
                   `translate(calc(var(--spread, 0) * ${slot.spread.x}%), calc(var(--spread, 0) * ${slot.spread.y}%)) ` +
@@ -146,7 +149,7 @@ function ScreenshotCollage({
                 alt={`${project.title} screenshot ${i + 1}`}
                 fill
                 sizes={sizes}
-                className="object-cover object-top"
+                className={phone ? "object-contain" : "object-cover object-top"}
               />
             </div>
           </div>
@@ -254,10 +257,10 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
                 <TagList tags={project.stack} />
               </div>
             )}
-            {(project.href || project.repo) && (
+            {(project.href || (project.repos?.length ?? 0) > 0) && (
               <div className="mt-5 flex gap-5">
                 {project.href && <ProjectLink href={project.href}>Live</ProjectLink>}
-                {project.repo && <ProjectLink href={project.repo}>Code</ProjectLink>}
+                {project.repos && <RepoLinks title={project.title} repos={project.repos} />}
               </div>
             )}
           </li>

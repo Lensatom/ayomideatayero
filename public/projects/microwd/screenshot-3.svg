@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="610" viewBox="0 0 300 610">
+  <!-- Placeholder for the phone screen recording (QR check-in). Replace with screenshot-3.gif. -->
+
+  <!-- Phone body and screen -->
+  <rect x="4" y="4" width="292" height="602" rx="44" fill="#0d0d0d" stroke="#2e2e2e" stroke-width="4"/>
+  <rect x="16" y="16" width="268" height="578" rx="34" fill="#191919"/>
+  <rect x="112" y="30" width="76" height="22" rx="11" fill="#0d0d0d"/>
+
+  <!-- Header -->
+  <text x="40" y="104" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#9a9a9a">Microwd</text>
+  <text x="40" y="146" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">Scan to check in</text>
+  <text x="40" y="172" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#8a8a8a">Point your camera at the event's QR code</text>
+
+  <!-- Viewfinder corners -->
+  <g fill="none" stroke="#8a8a8a" stroke-width="5" stroke-linecap="round">
+    <path d="M70 240 v-30 h30"/>
+    <path d="M200 210 h30 v30"/>
+    <path d="M230 380 v30 h-30"/>
+    <path d="M100 410 h-30 v-30"/>
+  </g>
+
+  <!-- QR code -->
+  <g fill="#e5e5e5">
+    <rect x="90" y="230" width="38" height="38" rx="4"/>
+    <rect x="172" y="230" width="38" height="38" rx="4"/>
+    <rect x="90" y="352" width="38" height="38" rx="4"/>
+    <rect x="140" y="232" width="14" height="14"/>
+    <rect x="140" y="256" width="14" height="14"/>
+    <rect x="96" y="286" width="14" height="14"/>
+    <rect x="120" y="300" width="14" height="14"/>
+    <rect x="144" y="286" width="14" height="14"/>
+    <rect x="170" y="300" width="14" height="14"/>
+    <rect x="196" y="286" width="14" height="14"/>
+    <rect x="144" y="320" width="14" height="14"/>
+    <rect x="182" y="334" width="14" height="14"/>
+    <rect x="144" y="360" width="14" height="14"/>
+    <rect x="170" y="376" width="14" height="14"/>
+    <rect x="196" y="362" width="14" height="14"/>
+  </g>
+  <g fill="#191919">
+    <rect x="101" y="241" width="16" height="16"/>
+    <rect x="183" y="241" width="16" height="16"/>
+    <rect x="101" y="363" width="16" height="16"/>
+  </g>
+
+  <!-- Scan line -->
+  <rect x="66" y="308" width="168" height="3" rx="1.5" fill="#ffffff" opacity="0.75"/>
+
+  <!-- Status -->
+  <text x="150" y="462" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#8a8a8a">Phone recording coming soon</text>
+
+  <!-- Button -->
+  <rect x="40" y="500" width="220" height="44" rx="10" fill="#ffffff"/>
+  <text x="150" y="528" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#111">Submit Attendance</text>
+
+  <!-- Home indicator -->
+  <rect x="105" y="572" width="90" height="5" rx="2.5" fill="#3a3a3a"/>
+</svg>

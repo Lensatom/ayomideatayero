@@ -11,13 +11,28 @@ export type Project = {
   stack: string[];
   /** Live site / demo. */
   href?: string;
-  /** Source code. */
-  repo?: string;
+  /**
+   * Source code. One repo shows as a plain "Code" link; several (e.g. a client and a server) open a dialog
+   * listing them all.
+   */
+  repos?: Repo[];
   /**
    * Screenshots shown as a collage in the project panel, first one biggest (up to 3 are shown).
    * Paths are under /public, e.g. "/projects/foo/screenshot-1.png". Without any, a numbered card shows instead.
+   * Plain paths fill a landscape card, cropped from the top. Give `{ src, phone: true }` for a portrait phone
+   * screenshot or recording: it gets a tall card and is shown whole.
    */
-  screenshots?: string[];
+  screenshots?: Screenshot[];
+};
+
+export type Screenshot = string | { src: string; phone: true };
+
+export type Repo = {
+  /** Short name shown in the dialog, e.g. "Client" or "Server". */
+  label: string;
+  /** What this repo holds, in a few words. */
+  description?: string;
+  href: string;
 };
 
 export type Job = {
@@ -50,57 +65,52 @@ export type Pastime = {
 export type Social = { label: string; href: string };
 
 // TODO: add each project's tech stack, replace the "#" links with the real URLs (href = live site,
-// repo = source code), and swap the placeholder screenshots in /public/projects/<project>/ for real ones.
+// repos = source code), and swap the placeholder screenshots in /public/projects/<project>/ for real ones.
 export const PROJECTS: Project[] = [
   {
-    title: "CRDT Client",
+    title: "Collaborative Editor",
     summary:
-      "A collaborative document editor where several people can edit the same document at once. Edits are merged with CRDTs (conflict-free replicated data types), so concurrent changes never conflict and every copy of the document ends up identical.",
+      "A collaborative document editor where several people can edit the same document at once. Edits are merged with CRDTs (conflict-free replicated data types), and a sync server relays them between everyone on the document, so concurrent changes never conflict and every copy ends up identical.",
     screenshots: [
-      "/projects/crdt-client/screenshot-1.svg",
-      "/projects/crdt-client/screenshot-2.svg",
-      "/projects/crdt-client/screenshot-3.svg",
+      "/projects/collaborative-editor/screenshot-1.png",
+      "/projects/collaborative-editor/screenshot-2.gif",
+      "/projects/collaborative-editor/screenshot-3.png",
     ],
     stack: [],
     href: "#",
-    repo: "#",
+    repos: [
+      { label: "Client", description: "The editor in the browser", href: "#" },
+      { label: "Server", description: "Syncs CRDT updates between collaborators", href: "#" },
+    ],
   },
   {
-    title: "CRDT Server",
+    title: "Portfolio Website",
     summary:
-      "The backend behind the CRDT editor. It syncs CRDT updates between everyone working on a document, so simultaneous edits merge cleanly and all collaborators stay in step without conflicts.",
+      "This site. Built with Next.js and React, it pairs playful interactive sections with an AI chat that answers questions about me, grounded in my own profile through retrieval on Cloudflare Workers AI, and a blog published from a separate admin app.",
     screenshots: [
-      "/projects/crdt-server/screenshot-1.svg",
-      "/projects/crdt-server/screenshot-2.svg",
-      "/projects/crdt-server/screenshot-3.svg",
+      "/projects/portfolio-website/screenshot-1.png",
+      "/projects/portfolio-website/screenshot-2.png",
+      "/projects/portfolio-website/screenshot-3.png",
     ],
     stack: [],
-    repo: "#",
+    repos: [{ label: "Website", href: "https://github.com/Lensatom/ayomideatayero" }],
   },
   {
-    title: "Microwd Client",
+    title: "Microwd",
     summary:
-      "Event attendance that can't be faked. Attendees check in by scanning a QR code that keeps rotating, so a screenshot or forwarded code is useless and only people actually at the event can mark themselves present.",
+      "Event attendance that can't be faked. Attendees check in by scanning a QR code that keeps rotating, and the server validates every check-in, rejecting expired or forged codes, so only people actually at the event can mark themselves present.",
     screenshots: [
-      "/projects/microwd-client/screenshot-1.svg",
-      "/projects/microwd-client/screenshot-2.svg",
-      "/projects/microwd-client/screenshot-3.svg",
+      "/projects/microwd/screenshot-1.jpg",
+      "/projects/microwd/screenshot-2.jpg",
+      // TODO: placeholder; swap for the phone screen recording of a QR check-in (screenshot-3.gif).
+      { src: "/projects/microwd/screenshot-3.svg", phone: true },
     ],
     stack: [],
     href: "#",
-    repo: "#",
-  },
-  {
-    title: "Microwd Server",
-    summary:
-      "The backend for Microwd. It issues the rotating QR codes and validates every check-in, rejecting expired or forged codes so the attendance record reflects who was really there.",
-    screenshots: [
-      "/projects/microwd-server/screenshot-1.svg",
-      "/projects/microwd-server/screenshot-2.svg",
-      "/projects/microwd-server/screenshot-3.svg",
+    repos: [
+      { label: "Client", description: "The check-in app", href: "#" },
+      { label: "Server", description: "Issues rotating QR codes and validates check-ins", href: "#" },
     ],
-    stack: [],
-    repo: "#",
   },
   {
     title: "Uclid",
@@ -113,7 +123,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: [],
     href: "#",
-    repo: "#",
+    repos: [{ label: "Uclid", href: "#" }],
   },
 ];
 
