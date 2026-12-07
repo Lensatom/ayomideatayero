@@ -16,7 +16,7 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ayomide Atayero — Frontend & Backend Engineer",
+  title: "Ayomide Atayero — Fullstack Software Engineer",
   description:
     "Ayomide Atayero builds fast, accessible interfaces and the reliable systems behind them.",
 };

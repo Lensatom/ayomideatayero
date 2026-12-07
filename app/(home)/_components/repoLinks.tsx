@@ -1,9 +1,12 @@
 "use client";
 
 import { useRef } from "react";
+import { CloseIcon } from "@/app/_components/ui/icons";
 import type { Repo } from "../_helpers/content";
 
-const linkClass = "cursor-pointer font-mono text-sm font-bold underline decoration-2 underline-offset-4 hover:text-blue";
+// min-h-11: a 44px-tall tap target, though the text itself stays small.
+const linkClass =
+  "inline-flex min-h-11 cursor-pointer items-center font-mono text-sm font-bold underline decoration-2 underline-offset-4 hover:text-blue";
 
 /**
  * The project's "Code" link. With one repo it links straight to it; with several (a client and a server, say) it
@@ -47,9 +50,9 @@ export default function RepoLinks({ title, repos }: { title: string; repos: Repo
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close"
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-xl text-ink/60 transition-colors hover:bg-wash hover:text-ink"
+              className="-mr-1 -mt-1 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink/60 transition-colors hover:bg-wash hover:text-ink"
             >
-              ×
+              <CloseIcon />
             </button>
           </div>
 

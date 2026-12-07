@@ -93,24 +93,40 @@ export function Meta({ post }: { post: Post }) {
   );
 }
 
-/** A blog post card: cover, date · reading time, title, excerpt and tags. Used on /blogs and the home carousel. */
-export function PostCard({ post, index }: { post: Post; index: number }) {
+/**
+ * A blog post card: cover, date · reading time, title, excerpt and tags. Used on /blogs and the home carousel.
+ * `featured` lays it out across a full row (cover beside the text from md up), for when it's the only post.
+ */
+export function PostCard({ post, index, featured = false }: { post: Post; index: number; featured?: boolean }) {
   return (
     <article>
-      <a href={post.href} className="group flex h-full flex-col">
-        <Cover post={post} index={index} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
-        <div className="mt-5">
-          <Meta post={post} />
-        </div>
-        <h3 className="mt-2 text-xl font-bold leading-snug tracking-tight transition-colors group-hover:text-blue">
-          {post.title}
-        </h3>
-        <p className="mt-2 leading-relaxed text-ink/75">{post.excerpt}</p>
-        {post.tags && (
-          <div className="mt-4">
-            <TagList tags={post.tags} label="Topics" />
+      <a
+        href={post.href}
+        className={`group flex h-full flex-col ${featured ? "md:grid md:grid-cols-2 md:items-center md:gap-10" : ""}`}
+      >
+        <Cover
+          post={post}
+          index={index}
+          sizes={featured ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+        />
+        <div>
+          <div className={featured ? "mt-5 md:mt-0" : "mt-5"}>
+            <Meta post={post} />
           </div>
-        )}
+          <h3
+            className={`mt-2 font-bold leading-snug tracking-tight transition-colors group-hover:text-blue ${
+              featured ? "text-2xl md:text-3xl" : "text-xl"
+            }`}
+          >
+            {post.title}
+          </h3>
+          <p className="mt-2 leading-relaxed text-ink/75">{post.excerpt}</p>
+          {post.tags && (
+            <div className="mt-4">
+              <TagList tags={post.tags} label="Topics" />
+            </div>
+          )}
+        </div>
       </a>
     </article>
   );

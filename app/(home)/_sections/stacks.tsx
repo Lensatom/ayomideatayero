@@ -15,7 +15,8 @@ export function Stacks() {
           </span>
           <div className="relative">
             <h2 className="relative z-10 text-6xl font-bold leading-none tracking-tight sm:text-8xl text-black">I know ball</h2>
-            <div className="absolute inset-x-0 top-full mt-5 flex justify-center">
+            {/* data-court-ceiling: the balls drop in below this line, not over the heading. */}
+            <div data-court-ceiling className="absolute inset-x-0 top-full mt-5 flex justify-center">
               <BucketTally />
             </div>
           </div>

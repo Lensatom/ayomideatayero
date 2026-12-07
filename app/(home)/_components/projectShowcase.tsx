@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { TagList } from "@/app/_components/ui/tagList";
 import type { CollageLayout, Project } from "../_helpers/content";
-import { useActiveIndex, useCollageSpread } from "../_hooks";
+import { useActiveIndex, useCollageSpread, useMediaQuery } from "../_hooks";
 import RepoLinks from "./repoLinks";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -24,7 +24,8 @@ function ProjectLink({ href, children }: { href: string; children: React.ReactNo
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="font-mono text-sm font-bold underline decoration-2 underline-offset-4 hover:text-blue"
+      // min-h-11: a 44px-tall tap target, though the text itself stays small.
+      className="inline-flex min-h-11 items-center font-mono text-sm font-bold underline decoration-2 underline-offset-4 hover:text-blue"
     >
       {children} ↗
     </a>
@@ -86,10 +87,14 @@ const ARRANGEMENTS: Record<CollageLayout, Slot[]> = {
 
 const LAYOUT_CYCLE = Object.keys(ARRANGEMENTS) as CollageLayout[];
 
-/** Contract: cards are pulled into a small pile at the centre and vanish (staggered, last card first). */
-const CONTRACT = { duration: 320, ease: "cubic-bezier(0.55, 0, 1, 0.45)", stagger: 30 };
-/** Throw: after the contract, the next project's cards burst out from that pile with a little overshoot. */
-const THROW = { delay: 260, duration: 650, ease: "cubic-bezier(0.34, 1.56, 0.64, 1)", stagger: 70 };
+/**
+ * Contract: cards are pulled into a small pile at the centre and vanish (staggered, last card first).
+ * Kept short, with the throw starting almost at once, so the screenshots keep up with the text even when the
+ * page is scrolled quickly.
+ */
+const CONTRACT = { duration: 180, ease: "cubic-bezier(0.55, 0, 1, 0.45)", stagger: 20 };
+/** Throw: the next project's cards burst out from that pile with a little overshoot. */
+const THROW = { delay: 90, duration: 420, ease: "cubic-bezier(0.34, 1.56, 0.64, 1)", stagger: 40 };
 const PILE_SCALE = 0.3;
 
 /**
@@ -118,9 +123,9 @@ function ScreenshotCollage({
         const slot = slots[i];
         const transition = deployed
           ? `transform ${THROW.duration}ms ${THROW.ease} ${THROW.delay + i * THROW.stagger}ms, ` +
-          `opacity 150ms linear ${THROW.delay + i * THROW.stagger}ms`
+          `opacity 120ms linear ${THROW.delay + i * THROW.stagger}ms`
           : `transform ${CONTRACT.duration}ms ${CONTRACT.ease} ${(shots.length - 1 - i) * CONTRACT.stagger}ms, ` +
-          `opacity 160ms linear ${160 + (shots.length - 1 - i) * CONTRACT.stagger}ms`;
+          `opacity 100ms linear ${(shots.length - 1 - i) * CONTRACT.stagger}ms`;
 
         return (
           // Outer: the throw / contract (timed transition).
@@ -221,7 +226,7 @@ function StickyPanel({
               project={project}
               index={i}
               deployed={i === active}
-              sizes="(min-width: 1024px) 40vw, 0px"
+              sizes="40vw"
             />
           </div>
         ))}
@@ -234,6 +239,9 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const layerRefs = useRef<(HTMLElement | null)[]>([]);
   const active = useActiveIndex(itemRefs);
+  // Only one of the two layouts gets its screenshots, so each image downloads once. Null until hydrated; the
+  // section is below the fold, so nothing visible waits on it.
+  const desktop = useMediaQuery("(min-width: 1024px)");
   useCollageSpread(itemRefs, layerRefs);
 
   return (
@@ -245,12 +253,12 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
             ref={(el) => {
               itemRefs.current[i] = el;
             }}
-            className={`flex flex-col justify-center transition-opacity duration-500 lg:min-h-[80vh] ${i === active ? "lg:opacity-100" : "lg:opacity-25"
+            className={`flex flex-col justify-center transition-opacity duration-500 lg:min-h-[60vh] ${i === active ? "lg:opacity-100" : "lg:opacity-25"
               }`}
           >
             {/* Below lg there's no sticky panel, so each project shows its own image inline. */}
             <div className="relative mb-6 aspect-[4/3] lg:hidden">
-              <ProjectVisual project={project} index={i} deployed sizes="(min-width: 1024px) 0px, 100vw" />
+              {desktop === false && <ProjectVisual project={project} index={i} deployed sizes="100vw" />}
             </div>
 
             <span className="text-lg text-gray-500 font-bold">{pad(i + 1)} / {pad(projects.length)}</span>
@@ -272,12 +280,12 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
       </ol>
 
       {/*
-        Each project row is 80vh with its text centred, and the panel is 50vh stuck at 25vh (the screen's centre).
-        Padding the column by the difference, (80vh - 50vh) / 2 = 15vh, at both ends makes the panel start centred
+        Each project row is 60vh with its text centred, and the panel is 50vh stuck at 25vh (the screen's centre).
+        Padding the column by the difference, (60vh - 50vh) / 2 = 5vh, at both ends makes the panel start centred
         on the first project and finish centred on the last, instead of starting at the top and drifting down.
       */}
-      <div className="hidden py-[15vh] lg:block">
-        <StickyPanel projects={projects} active={active} layerRefs={layerRefs} />
+      <div className="hidden py-[5vh] lg:block">
+        {desktop && <StickyPanel projects={projects} active={active} layerRefs={layerRefs} />}
       </div>
     </div>
   );

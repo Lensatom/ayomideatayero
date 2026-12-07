@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { Button } from "@/app/_components/ui/button";
+import { CloseIcon } from "@/app/_components/ui/icons";
 import { CONTACT_LINKS, type Social } from "../_helpers/content";
 
 /** How long "Copied" shows after copying the email address. */
@@ -30,11 +31,22 @@ function ContactRow({ contact }: { contact: Social }) {
       <a
         href={contact.href}
         {...(email ? {} : { target: "_blank", rel: "noreferrer" })}
-        className="group flex min-w-0 flex-1 items-center justify-between gap-4 rounded-md border border-ink/10 bg-white px-4 py-3 transition-colors hover:border-blue hover:bg-wash"
+        className="group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md border border-ink/10 bg-white px-4 py-3 transition-colors hover:border-blue hover:bg-wash"
       >
         <span className="min-w-0">
           <span className="block text-sm font-bold text-ink/60">{contact.label}</span>
-          <span className="block truncate font-bold transition-colors group-hover:text-blue">{shown}</span>
+          {/* Never cut off: on a narrow phone an email address wraps just after the "@". */}
+          <span className="block font-bold [overflow-wrap:anywhere] transition-colors group-hover:text-blue">
+            {email && shown.includes("@") ? (
+              <>
+                {shown.slice(0, shown.indexOf("@") + 1)}
+                <wbr />
+                {shown.slice(shown.indexOf("@") + 1)}
+              </>
+            ) : (
+              shown
+            )}
+          </span>
         </span>
         <span
           aria-hidden
@@ -91,9 +103,9 @@ export default function ContactDialog() {
               type="button"
               onClick={() => dialogRef.current?.close()}
               aria-label="Close"
-              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full text-xl text-ink/60 transition-colors hover:bg-wash hover:text-ink"
+              className="-mr-1 -mt-1 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-ink/60 transition-colors hover:bg-wash hover:text-ink"
             >
-              ×
+              <CloseIcon />
             </button>
           </div>
 

@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { PostCard } from "@/app/_components/postCard";
 import type { Post } from "../_helpers/content";
 
-function CarouselItem({ post, index }: { post: Post; index: number }) {
+function CarouselItem({ post, index, only }: { post: Post; index: number; only: boolean }) {
+  // A lone post takes the whole row rather than sitting in one narrow column with empty space beside it.
   return (
-    <li className="w-[min(78vw,22rem)] shrink-0 snap-start">
-      <PostCard post={post} index={index} />
+    <li className={only ? "w-full" : "w-[min(78vw,22rem)] shrink-0 snap-start"}>
+      <PostCard post={post} index={index} featured={only} />
     </li>
   );
 }
@@ -74,7 +75,7 @@ export default function BlogCarousel({
         aria-label="Blog posts"
       >
         {posts.map((post, i) => (
-          <CarouselItem key={i} post={post} index={i} />
+          <CarouselItem key={i} post={post} index={i} only={posts.length === 1} />
         ))}
       </ul>
 

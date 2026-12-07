@@ -23,7 +23,8 @@ export function Footer() {
               <a
                 href={s.href}
                 {...(s.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noreferrer" })}
-                className="font-mono text-sm font-bold transition-colors hover:text-blue">
+                // min-h-11: a 44px-tall tap target, though the text itself stays small.
+                className="inline-flex min-h-11 items-center font-mono text-sm font-bold transition-colors hover:text-blue">
                 {s.label}
               </a>
             </li>

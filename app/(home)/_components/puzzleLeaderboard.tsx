@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/app/_components/ui/button";
+import { CloseIcon } from "@/app/_components/ui/icons";
 import { LEADERBOARD_SIZE, NAME_MAX_CHARS, cleanName, formatDuration, formatTime, type Score } from "../_helpers";
 
 const NAME_STORAGE_KEY = "puzzle-player-name";
@@ -84,7 +85,7 @@ export function LeaderboardPanel({ scores, enabled, loadError, highlight, onRetr
           <h3 className="text-lg font-bold leading-tight">Leaderboard</h3>
         </div>
         <Button variant="secondary" size="icon-sm" aria-label="Close leaderboard" onClick={onClose}>
-          ✕
+          <CloseIcon className="size-4" />
         </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto p-3">{body}</div>
@@ -169,7 +170,7 @@ export function RecordPrompt({ place, timeMs, onSubmit, onDismiss }: PromptProps
           title="Cancel"
           className="-mr-1 -mt-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-ink/50 transition-colors hover:bg-ink/5 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue disabled:opacity-50"
         >
-          ✕
+          <CloseIcon className="size-4" />
         </button>
       </div>
       <div className="mt-3 flex gap-2">

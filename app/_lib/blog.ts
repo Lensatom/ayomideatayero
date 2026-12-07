@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { Post } from "@/app/(home)/_helpers/content";
 import { d1Query } from "./d1";
+import { addHeadingIds } from "./headingIds";
 
 /**
  * Published blog posts, read from the Cloudflare D1 database the admin app writes to.
@@ -53,7 +54,7 @@ function toPost(row: Row): BlogPost {
     readingMinutes: row.reading_minutes,
     tags: tags.length ? tags : undefined,
     cover: row.cover_url ?? undefined,
-    html: row.content_html ?? "",
+    html: addHeadingIds(row.content_html ?? ""),
     updatedAt: row.updated_at,
   };
 }

@@ -5,6 +5,7 @@ export { useBallGrab } from "./useBallGrab";
 export { BucketsContext, useBucketCount } from "./useBucketCount";
 export { useBuckets } from "./useBuckets";
 export { useElementSize } from "./useElementSize";
+export { useMediaQuery } from "./useMediaQuery";
 export { usePointerSamples } from "./usePointerSamples";
 export { useVisibleFrameLoop } from "./useVisibleFrameLoop";
 

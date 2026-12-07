@@ -1,12 +1,22 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { INK, RIM_R, TECH, contrastColor } from "../_helpers";
 import { BucketsContext, useBallCourt } from "../_hooks";
 import ScoreBurst from "./scoreBurst";
 
+/**
+ * `children` sit over the court (a heading, say). Mark the lowest piece of that text with `data-court-ceiling`:
+ * balls appear just below it, so they never land on the words.
+ */
 export default function BallCourt({ children }: { children?: React.ReactNode }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const ceilingRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    ceilingRef.current = contentRef.current?.querySelector<HTMLElement>("[data-court-ceiling]") ?? contentRef.current;
+  }, []);
   const { courtRef, ballEls, netRef, size, score, flash, r, geo, onBallPointerDown, courtHandlers, sectionHandlers } =
-    useBallCourt(TECH);
+    useBallCourt(TECH, ceilingRef);
 
   const netRows = 4;
   const netCols = 6;
@@ -36,7 +46,9 @@ export default function BallCourt({ children }: { children?: React.ReactNode }) 
       <div {...sectionHandlers} className="flex w-full flex-1 cursor-pointer flex-col">
         <div className="relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-8 pt-14 sm:px-6 md:pt-16 lg:px-8">
           {/* No z-index here, so children can choose their own layer: z-10 sits above the balls, z-auto below. */}
-          <div className="pointer-events-none relative">{children}</div>
+          <div ref={contentRef} className="pointer-events-none relative">
+            {children}
+          </div>
           <p className="sr-only" aria-live="polite">
             Buckets: {score}
           </p>

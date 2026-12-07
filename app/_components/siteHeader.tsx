@@ -3,19 +3,21 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CONTACT_LINKS } from "@/app/(home)/_helpers/content";
+import { CloseIcon, MenuIcon } from "./ui/icons";
 
 /** Sections of the home page (prefixed with "/" so they also work from other pages). */
 const PAGE_LINKS = [
   { label: "About", href: "/#about" },
   { label: "Projects", href: "/#projects" },
-  { label: "Experience", href: "/#experience" },
   { label: "Blogs", href: "/blogs" },
 ];
 
 /** Off-site links; they open in a new tab (except mailto:, which opens the mail app). */
 const EXTERNAL_LINKS = CONTACT_LINKS;
 
-const linkClass = "text-sm font-medium text-ink/70 transition-colors hover:text-ink";
+// At least 44px tall (min-h-11), so the links are easy to tap on phones.
+const linkClass =
+  "inline-flex min-h-11 items-center text-sm font-medium text-ink/70 transition-colors hover:text-ink lg:min-h-0";
 
 function Links({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -113,15 +115,16 @@ export function SiteHeader() {
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          className="cursor-pointer text-sm font-medium text-ink/70 hover:text-ink lg:hidden"
+          aria-label={open ? "Close menu" : "Open menu"}
+          className="-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-full text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink lg:hidden"
         >
-          {open ? "Close" : "Menu"}
+          {open ? <CloseIcon className="size-6" /> : <MenuIcon />}
         </button>
       </div>
 
       {open && (
         <nav id="mobile-nav" aria-label="Main" className="border-t border-ink/10 lg:hidden">
-          <ul className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:px-6">
+          <ul className="mx-auto flex w-full max-w-6xl flex-col px-4 py-3 sm:px-6">
             <Links onNavigate={() => setOpen(false)} />
           </ul>
         </nav>

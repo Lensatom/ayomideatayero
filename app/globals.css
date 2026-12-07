@@ -53,6 +53,11 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+/* Keep the page still behind an open modal dialog (contact details, a project's repos). */
+html:has(dialog[open]:modal) {
+  overflow: hidden;
+}
+
 .bg-dots {
   background-image: radial-gradient(var(--ink) 1.2px, transparent 1.2px);
   background-size: 22px 22px;
@@ -184,6 +189,28 @@ body {
 .post-body h2 { font-size: 1.65rem; }
 .post-body h3 { font-size: 1.3rem; }
 .post-body h4 { font-size: 1.1rem; }
+
+/* The "#" link after each heading (added by addHeadingIds): shows on hover or focus, to copy a link to that section. */
+.post-body .heading-anchor {
+  margin-left: 0.4em;
+  color: color-mix(in srgb, var(--ink) 35%, transparent);
+  font-weight: 500;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 150ms, color 150ms;
+}
+.post-body :is(h2, h3, h4):hover .heading-anchor,
+.post-body .heading-anchor:focus-visible {
+  opacity: 1;
+}
+.post-body .heading-anchor:hover {
+  color: var(--blue);
+}
+@media (hover: none) {
+  .post-body .heading-anchor {
+    opacity: 1;
+  }
+}
 
 .post-body a {
   color: var(--blue);

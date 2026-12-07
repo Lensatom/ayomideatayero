@@ -1,8 +1,11 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { type Body, SPAWN_GAP_MS, type World, createBody, launchBody } from "../_helpers";
 
-/** Holds the physics bodies and drops them into the court one by one the first time `spawn` is called. */
-export function useBallBodies(count: number, world: RefObject<World>) {
+/**
+ * Holds the physics bodies and drops them into the court one by one the first time `spawn` is called.
+ * `spawnTop` gives the height (court pixels) they appear at, e.g. just under a heading so they don't cover it.
+ */
+export function useBallBodies(count: number, world: RefObject<World>, spawnTop: () => number = () => 0) {
   const bodies = useRef<Body[]>(Array.from({ length: count }, createBody));
 
   const spawned = useRef(false);
@@ -17,7 +20,7 @@ export function useBallBodies(count: number, world: RefObject<World>) {
     if (spawned.current) return;
     spawned.current = true;
     bodies.current.forEach((b, i) => {
-      timers.current.push(setTimeout(() => launchBody(b, world.current), i * SPAWN_GAP_MS));
+      timers.current.push(setTimeout(() => launchBody(b, world.current, spawnTop()), i * SPAWN_GAP_MS));
     });
   }
 

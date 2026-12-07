@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { type RefObject, useRef } from "react";
 import {
   SUBSTEPS,
   type Tech,
@@ -17,13 +17,21 @@ import { useElementSize } from "./useElementSize";
 import { usePointerSamples } from "./usePointerSamples";
 import { useVisibleFrameLoop } from "./useVisibleFrameLoop";
 
-/** Wires the court's size, physics loop, pointer input and scoring together. */
-export function useBallCourt(balls: Tech[]) {
+/**
+ * Wires the court's size, physics loop, pointer input and scoring together. Balls first appear just below the
+ * bottom of `ceilingRef` (e.g. the section heading), so they fall in under it rather than over it.
+ */
+export function useBallCourt(balls: Tech[], ceilingRef?: RefObject<HTMLElement | null>) {
   const courtRef = useRef<HTMLDivElement>(null);
   const ballEls = useRef<(HTMLDivElement | null)[]>([]);
   const world = useRef<World>({ w: 0, h: 0, r: 28 });
 
-  const { bodies, spawn } = useBallBodies(balls.length, world);
+  const spawnTop = () => {
+    const court = courtRef.current?.getBoundingClientRect();
+    const ceiling = ceilingRef?.current?.getBoundingClientRect();
+    return court && ceiling ? ceiling.bottom - court.top + 8 : 0;
+  };
+  const { bodies, spawn } = useBallBodies(balls.length, world, spawnTop);
   const pointer = usePointerSamples(courtRef);
   const { grabbed, grab, release } = useBallGrab({
     courtRef,

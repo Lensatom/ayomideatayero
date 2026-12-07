@@ -115,10 +115,11 @@ export function rescaleBodies(list: Body[], from: World, to: { w: number; h: num
   }
 }
 
-export function launchBody(b: Body, { w, h, r }: World) {
+/** Drops a ball in at a random spot left of the hoop, its top edge at `top` (court pixels). */
+export function launchBody(b: Body, { w, h, r }: World, top = 0) {
   const g = geometryFor(w, h, r);
   b.x = r + Math.random() * Math.max(1, g.rimX1 - r * 3);
-  b.y = r;
+  b.y = Math.min(h - r, Math.max(r, top + r));
   b.vx = (Math.random() - 0.5) * 500;
   b.vy = Math.random() * 200;
   b.spin = (Math.random() - 0.5) * 8;

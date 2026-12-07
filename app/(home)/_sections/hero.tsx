@@ -13,7 +13,11 @@ export function Hero() {
           <h1 className="text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
             Ayomide{" "}
             <span className="relative inline-block">
-              <span className="absolute inset-x-[-0.15em] inset-y-0 -z-0 -rotate-1 rounded-md bg-blue" aria-hidden />
+              {/* Reaches just below the line, so the tail of the "y" ends right on the highlight's bottom edge. */}
+              <span
+                className="absolute inset-x-[-0.15em] top-0 -bottom-[0.09em] -z-0 -rotate-1 rounded-md bg-blue"
+                aria-hidden
+              />
               <span className="relative text-paper">Atayero</span>
             </span>
           </h1>
@@ -23,7 +27,7 @@ export function Hero() {
           </p>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/80">
-            I build the parts of software you interact with and the systems that power them. Whichever side I'm on, the goal stays the same: software that's stable and feels seamless for everyone. And the process is what I enjoy most.
+            I build the parts of software you interact with and the systems that power them. Whichever side I&apos;m on, the goal stays the same: software that&apos;s stable and feels seamless for everyone. And the process is what I enjoy most.
           </p>
 
           <div className="mt-10 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
