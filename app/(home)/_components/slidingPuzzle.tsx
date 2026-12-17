@@ -119,7 +119,7 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
           tabIndex={0}
           aria-label={`${alt}. Press Shuffle to scramble it, then drag or click a tile next to the gap, or use the arrow keys, to slide it back into place.`}
           onKeyDown={onKeyDown}
-          className="relative aspect-square w-full overflow-hidden rounded-xl border-2 border-ink bg-sky shadow-brutal-lg outline-none focus-visible:ring-4 focus-visible:ring-blue focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
+          className="relative aspect-square w-full overflow-hidden rounded-xl border-2 border-ink bg-white shadow-brutal-lg outline-none focus-visible:ring-4 focus-visible:ring-blue focus-visible:ring-offset-4 focus-visible:ring-offset-paper"
         >
           {/* Little rings in the site's blues, in staggered rows: the empty tray the tiles slide over. */}
           <div
@@ -171,7 +171,7 @@ export default function SlidingPuzzle({ src, size = 3, alt = "Sliding puzzle" }:
                 }}
               >
                 <span
-                  className={`absolute inset-0.5 block overflow-hidden rounded-md border-2 border-ink ${
+                  className={`absolute inset-px block overflow-hidden rounded-md border-2 border-ink ${
                     celebrating ? "puzzle-tile-pop" : ""
                   } ${movable ? "group-hover:brightness-90" : ""}`}
                   style={{

@@ -73,8 +73,8 @@ export type Social = {
   display?: string;
 };
 
-// TODO: add each project's tech stack, add `href` (the live site) to projects that are deployed (the "Live" link
-// only shows when it's set), and swap the placeholder screenshots in /public/projects/<project>/ for real ones.
+// `href` is the live site; the "Live" link only shows when it's set.
+// TODO: add each project's tech stack, and swap the placeholder screenshots in /public/projects/<project>/ for real ones.
 export const PROJECTS: Project[] = [
   {
     title: "Collaborative Editor",
@@ -88,6 +88,7 @@ export const PROJECTS: Project[] = [
     ],
     layout: "cascade",
     stack: [],
+    href: "https://crdt-client-indol.vercel.app/",
     repos: [
       { label: "Client", description: "The editor in the browser", href: "https://github.com/Lensatom/crdt-client" },
       {
@@ -133,6 +134,7 @@ export const PROJECTS: Project[] = [
     // Dashboard in the middle, the form tucked top-left, the phone in front at the bottom-right.
     layout: "diagonal",
     stack: [],
+    href: "https://microwd-webapp.vercel.app/",
     repos: [
       {
         label: "Client",
@@ -158,6 +160,7 @@ export const PROJECTS: Project[] = [
     ],
     layout: "cascade",
     stack: [],
+    href: "https://uclid.vercel.app/",
     repos: [{ label: "Uclid", href: "https://github.com/Lensatom/uclid" }],
   },
 ];
