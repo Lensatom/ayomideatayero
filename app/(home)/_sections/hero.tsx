@@ -39,7 +39,7 @@ export function Hero() {
         </div>
 
         <div className="flex flex-col items-center lg:items-end">
-          <SlidingPuzzle src="/cat.jpg" alt="Sliding puzzle of a cat wearing a yellow shirt" />
+          <SlidingPuzzle src="/ayomide.jpg" alt="Sliding puzzle of a portrait of Ayomide Atayero" />
         </div>
       </div>
     </section>

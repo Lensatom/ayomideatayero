@@ -35,6 +35,8 @@ export const personJsonLd = {
   url: SITE.url,
   jobTitle: SITE.jobTitle,
   description: SITE.description,
+  // A real photo lets search engines show a face with the name (a knowledge panel, image results).
+  image: absoluteUrl("/ayomide.jpg"),
   sameAs: SAME_AS,
   knowsAbout: [
     "Software engineering",
