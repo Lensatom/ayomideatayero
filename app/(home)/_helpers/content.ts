@@ -128,7 +128,6 @@ export const PROJECTS: Project[] = [
     screenshots: [
       "/projects/microwd/screenshot-1.jpg",
       "/projects/microwd/screenshot-2.jpg",
-      // TODO: placeholder; swap for the phone screen recording of a QR check-in (screenshot-3.gif).
       { src: "/projects/microwd/screenshot-3.svg", phone: true },
     ],
     // Dashboard in the middle, the form tucked top-left, the phone in front at the bottom-right.
