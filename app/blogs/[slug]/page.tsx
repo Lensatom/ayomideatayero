@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getPublishedPost, getPublishedPosts } from "@/app/_lib/blog";
+import { PERSON_ID, SITE, absoluteUrl, jsonLd, personJsonLd } from "@/app/_lib/site";
 import { Meta } from "@/app/_components/postCard";
 import { Container } from "@/app/_components/ui/container";
 import { ArrowLeftIcon } from "@/app/_components/ui/icons";
@@ -20,19 +21,27 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/blogs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPublishedPost(slug);
-  if (!post) return { title: "Post not found — Ayomide Atayero" };
+  if (!post) return { title: "Post not found", robots: { index: false } };
   return {
-    title: `${post.title} — Ayomide Atayero`,
+    // The root layout's template adds " — Ayomide Atayero".
+    title: post.title,
     description: post.excerpt,
+    keywords: post.tags,
+    authors: [{ name: SITE.name, url: SITE.url }],
+    alternates: { canonical: post.href },
+    // The share image comes from ./opengraph-image.tsx (the post's title on a branded card).
     openGraph: {
       type: "article",
+      url: post.href,
       title: post.title,
       description: post.excerpt,
       publishedTime: post.date,
       modifiedTime: post.updatedAt,
+      authors: [SITE.url],
       tags: post.tags,
-      images: post.cover ? [post.cover] : undefined,
     },
+    // card is repeated: a page's twitter object replaces the layout's whole object.
+    twitter: { card: "summary_large_image", title: post.title, description: post.excerpt },
   };
 }
 
@@ -41,8 +50,26 @@ async function Article({ params }: { params: PageProps<"/blogs/[slug]">["params"
   const post = await getPublishedPost(slug);
   if (!post) notFound();
 
+  // Tells search engines this is an article, who wrote it and when, which can earn richer search results.
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    url: absoluteUrl(post.href),
+    mainEntityOfPage: absoluteUrl(post.href),
+    datePublished: post.date,
+    dateModified: post.updatedAt,
+    keywords: post.tags,
+    image: absoluteUrl(`${post.href}/opengraph-image`),
+    author: personJsonLd,
+    publisher: { "@id": PERSON_ID },
+    isPartOf: { "@type": "Blog", "@id": absoluteUrl("/blogs#blog"), name: `Blogs — ${SITE.name}`, url: absoluteUrl("/blogs") },
+  };
+
   return (
     <article>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <header className="mx-auto max-w-3xl">
         <Meta post={post} />
         <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl">{post.title}</h1>

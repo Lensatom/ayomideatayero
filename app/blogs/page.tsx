@@ -2,14 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Post } from "@/app/(home)/_helpers/content";
 import { getPublishedPosts } from "@/app/_lib/blog";
+import { SITE } from "@/app/_lib/site";
 import { Cover, Meta, PostCard } from "@/app/_components/postCard";
 import { Container } from "@/app/_components/ui/container";
 import { ArrowLeftIcon } from "@/app/_components/ui/icons";
 import { TagList } from "@/app/_components/ui/tagList";
 
 export const metadata: Metadata = {
-  title: "Blogs — Ayomide Atayero",
-  description: "Notes on building software, mostly written so I remember them.",
+  title: "Blogs",
+  description: SITE.blogDescription,
+  alternates: { canonical: "/blogs" },
+  openGraph: { type: "website", url: "/blogs", title: `Blogs — ${SITE.name}`, description: SITE.blogDescription },
+  twitter: { card: "summary_large_image", title: `Blogs — ${SITE.name}`, description: SITE.blogDescription },
 };
 
 /** The newest post, shown big across the top. */
