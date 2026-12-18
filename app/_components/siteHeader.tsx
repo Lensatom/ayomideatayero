@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CONTACT_LINKS } from "@/app/(home)/_helpers/content";
 import { CloseIcon, MenuIcon } from "./ui/icons";
@@ -22,25 +23,25 @@ const linkClass =
 function Links({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
-      {PAGE_LINKS.map((l) => (
-        <li key={l.label}>
-          <Link href={l.href} onClick={onNavigate} className={linkClass}>
-            {l.label}
-          </Link>
-        </li>
-      ))}
-      {EXTERNAL_LINKS.map((l) => (
-        <li key={l.label}>
-          <a
-            href={l.href}
-            onClick={onNavigate}
-            {...(l.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noreferrer" })}
-            className={linkClass}
-          >
-            {l.label}
-          </a>
-        </li>
-      ))}
+        {PAGE_LINKS.map((l) => (
+          <li key={l.label}>
+            <Link href={l.href} onClick={onNavigate} className={linkClass}>
+              {l.label}
+            </Link>
+          </li>
+        ))}
+        {EXTERNAL_LINKS.map((l) => (
+          <li key={l.label}>
+            <a
+              href={l.href}
+              onClick={onNavigate}
+              {...(l.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noreferrer" })}
+              className={linkClass}
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
     </>
   );
 }
@@ -93,7 +94,38 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const hidden = useHiddenOnScrollDown() && !open;
 
+  // Tell the page whether the bar is showing, so sticky things (the projects collage on phones) can sit below it.
+  useEffect(() => {
+    document.documentElement.dataset.header = hidden ? "hidden" : "shown";
+  }, [hidden]);
+  const close = () => setOpen(false);
+
+  // Close the menu whenever the route changes (back/forward, or a link outside the menu).
+  const pathname = usePathname();
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setOpen(false);
+  }
+
+  // While open: Escape closes it, the page behind can't scroll, and in-page jumps (/#projects) close it too.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onHash = () => setOpen(false);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("hashchange", onHash);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("hashchange", onHash);
+    };
+  }, [open]);
+
   return (
+    <>
     <header
       className={`sticky top-0 z-50 border-b border-ink/10 bg-wash/70 backdrop-blur-3xl backdrop-saturate-50 transition-transform duration-300 ease-out ${
         hidden ? "-translate-y-full" : "translate-y-0"
@@ -112,23 +144,48 @@ export function SiteHeader() {
 
         <button
           type="button"
-          onClick={() => setOpen(!open)}
+          onClick={() => setOpen(true)}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label="Open menu"
           className="-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-full text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink lg:hidden"
         >
-          {open ? <CloseIcon className="size-6" /> : <MenuIcon />}
+          <MenuIcon />
         </button>
       </div>
 
-      {open && (
-        <nav id="mobile-nav" aria-label="Main" className="border-t border-ink/10 lg:hidden">
-          <ul className="mx-auto flex w-full max-w-6xl flex-col px-4 py-3 sm:px-6">
-            <Links onNavigate={() => setOpen(false)} />
-          </ul>
-        </nav>
-      )}
     </header>
+
+    {/* Mobile menu: a drawer that slides over the page from the right. Kept outside <header>, whose
+        backdrop blur and transform would otherwise trap this fixed element inside the bar. */}
+    <div className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`} inert={!open}>
+      <div
+        onClick={close}
+        className={`absolute inset-0 bg-ink/30 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+        aria-hidden
+      />
+      <nav
+        id="mobile-nav"
+        aria-label="Main"
+        className={`absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-ink/10 bg-paper shadow-xl transition-transform duration-300 ease-out ${
+          open ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
+        <div className="flex h-14 shrink-0 items-center justify-end px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close menu"
+            className="-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-full text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink"
+          >
+            <CloseIcon className="size-6" />
+          </button>
+        </div>
+        <ul className="flex flex-col overflow-y-auto px-6 pb-6">
+          <Links onNavigate={close} />
+        </ul>
+      </nav>
+    </div>
+    </>
   );
 }

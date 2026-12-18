@@ -210,7 +210,7 @@ function StickyPanel({
   layerRefs: React.RefObject<(HTMLElement | null)[]>;
 }) {
   return (
-    <div className="sticky top-[25vh] h-[50vh]">
+    <div className="h-full lg:sticky lg:top-[25vh] lg:h-[50vh]">
       <div className="relative size-full">
         {projects.map((project, i) => (
           <div
@@ -226,7 +226,7 @@ function StickyPanel({
               project={project}
               index={i}
               deployed={i === active}
-              sizes="40vw"
+              sizes="(min-width: 1024px) 40vw, 90vw"
             />
           </div>
         ))}
@@ -235,58 +235,66 @@ function StickyPanel({
   );
 }
 
+/** Phones: where a project becomes active, as a fraction of the screen's height. The collage takes the top 42svh
+ * (h-[42svh] below), so this is midway down the text area beneath it. */
+const MOBILE_FOCUS = (0.42 + 1) / 2;
+
 export default function ProjectShowcase({ projects }: { projects: Project[] }) {
   const itemRefs = useRef<(HTMLElement | null)[]>([]);
   const layerRefs = useRef<(HTMLElement | null)[]>([]);
-  const active = useActiveIndex(itemRefs);
-  // Only one of the two layouts gets its screenshots, so each image downloads once. Null until hydrated; the
-  // section is below the fold, so nothing visible waits on it.
+  // Null until hydrated; the collage waits for it (the section is below the fold, so nothing visible waits on it).
   const desktop = useMediaQuery("(min-width: 1024px)");
-  useCollageSpread(itemRefs, layerRefs);
+  // The line a project must cross to become active. Desktop: the screen's middle, level with the panel. Phones:
+  // the middle of the area below the collage, where the text is read.
+  const focus = desktop === false ? MOBILE_FOCUS : 0.5;
+  const active = useActiveIndex(itemRefs, focus);
+  useCollageSpread(itemRefs, layerRefs, focus);
 
   return (
-    <div className="mt-14 lg:grid lg:grid-cols-2 lg:gap-16">
-      <ol className="flex flex-col gap-16 lg:gap-0">
-        {projects.map((project, i) => (
-          <li
-            key={i}
-            ref={(el) => {
-              itemRefs.current[i] = el;
-            }}
-            className={`flex flex-col justify-center transition-opacity duration-500 lg:min-h-[60vh] ${i === active ? "lg:opacity-100" : "lg:opacity-25"
-              }`}
-          >
-            {/* Below lg there's no sticky panel, so each project shows its own image inline. */}
-            <div className="relative mb-6 aspect-[4/3] lg:hidden">
-              {desktop === false && <ProjectVisual project={project} index={i} deployed sizes="100vw" />}
-            </div>
+    <>
+      {/* Desktop: text on the left, collage panel stuck at the screen's middle on the right. Phones: the same
+          collage stuck to the top of the screen, with the projects scrolling up underneath it. */}
+      <div className="mt-10 flex flex-col lg:mt-14 lg:grid lg:grid-cols-2 lg:gap-16">
+        <ol className="flex flex-col">
+          {projects.map((project, i) => (
+            <li
+              key={i}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
+              className={`flex min-h-[55svh] flex-col justify-center transition-opacity duration-500 lg:min-h-[60vh] ${i === active ? "opacity-100" : "opacity-25"
+                }`}
+            >
+              <span className="text-lg text-gray-500 font-bold">{pad(i + 1)} / {pad(projects.length)}</span>
+              <h3 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">{project.title}</h3>
+              <p className="mt-4 max-w-xl text-base leading-relaxed sm:mt-5 sm:text-lg text-ink/80">{project.summary}</p>
+              {project.stack.length > 0 && (
+                <div className="mt-5">
+                  <TagList tags={project.stack} />
+                </div>
+              )}
+              {(project.href || (project.repos?.length ?? 0) > 0) && (
+                <div className="mt-5 flex gap-5">
+                  {project.href && <ProjectLink href={project.href}>Live</ProjectLink>}
+                  {project.repos && <RepoLinks title={project.title} repos={project.repos} />}
+                </div>
+              )}
+            </li>
+          ))}
+        </ol>
 
-            <span className="text-lg text-gray-500 font-bold">{pad(i + 1)} / {pad(projects.length)}</span>
-            <h3 className="mt-2 text-3xl font-bold tracking-tight sm:text-5xl">{project.title}</h3>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink/80">{project.summary}</p>
-            {project.stack.length > 0 && (
-              <div className="mt-5">
-                <TagList tags={project.stack} />
-              </div>
-            )}
-            {(project.href || (project.repos?.length ?? 0) > 0) && (
-              <div className="mt-5 flex gap-5">
-                {project.href && <ProjectLink href={project.href}>Live</ProjectLink>}
-                {project.repos && <RepoLinks title={project.title} repos={project.repos} />}
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
-
-      {/*
-        Each project row is 60vh with its text centred, and the panel is 50vh stuck at 25vh (the screen's centre).
-        Padding the column by the difference, (60vh - 50vh) / 2 = 5vh, at both ends makes the panel start centred
-        on the first project and finish centred on the last, instead of starting at the top and drifting down.
-      */}
-      <div className="hidden py-[5vh] lg:block">
-        {desktop && <StickyPanel projects={projects} active={active} layerRefs={layerRefs} />}
+        {/*
+          Each project row is 60vh with its text centred, and the panel is 50vh stuck at 25vh (the screen's centre).
+          Padding the column by the difference, (60vh - 50vh) / 2 = 5vh, at both ends makes the panel start centred
+          on the first project and finish centred on the last, instead of starting at the top and drifting down.
+        */}
+        {/* On phones it sticks just below the header, moving up with it when the header slides away on scroll down
+            (SiteHeader sets data-header on <html>). The bottom edge fades out, so text scrolling up slips under the
+            collage instead of being cut. */}
+        <div className="sticky top-14 z-10 transition-[top] duration-300 ease-out [html[data-header=hidden]_&]:top-0 order-first h-[42svh] bg-wash py-3 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-gradient-to-b after:from-wash after:to-transparent lg:static lg:order-none lg:h-auto lg:bg-transparent lg:py-[5vh] lg:after:hidden">
+          {desktop !== null && <StickyPanel projects={projects} active={active} layerRefs={layerRefs} />}
+        </div>
       </div>
-    </div>
+    </>
   );
 }

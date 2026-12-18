@@ -16,9 +16,9 @@ const spaceMono = Space_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ayomide Atayero — Fullstack Software Engineer",
+  title: "Ayomide Atayero — Software & AI Systems Engineer",
   description:
-    "Ayomide Atayero builds fast, accessible interfaces and the reliable systems behind them.",
+    "Ayomide Atayero builds fast, accessible interfaces, dependable backends, and production AI systems, from retrieval and agents to evaluation.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

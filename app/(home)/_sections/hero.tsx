@@ -10,8 +10,8 @@ export function Hero() {
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:px-8">
         <div className="flex flex-col items-start">
 
-          <h1 className="text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
-            Ayomide{" "}
+          <h1 className="self-center text-center lg:self-auto lg:text-left text-5xl font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-7xl">
+            <span className="block lg:inline">Ayomide</span>{" "}
             <span className="relative inline-block">
               {/* Reaches just below the line, so the tail of the "y" ends right on the highlight's bottom edge. */}
               <span
@@ -22,12 +22,12 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="mt-6 flex items-center gap-3 text-lg font-bold tracking-wider sm:text-lg">
-            Fullstack Software Engineer
+          <p className="mt-6 flex items-center gap-3 self-center lg:self-auto text-lg font-bold tracking-wider sm:text-lg">
+            Software &amp; AI Systems Engineer
           </p>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/80">
-            I build the parts of software you interact with and the systems that power them. Whichever side I&apos;m on, the goal stays the same: software that&apos;s stable and feels seamless for everyone. And the process is what I enjoy most.
+            I work across the stack. On the frontend, I make interfaces that are fast and easy to use. On the backend, I design the APIs and data systems that power them. In AI, I build retrieval pipelines, agents and the evals that keep them grounded.
           </p>
 
           <div className="mt-10 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">

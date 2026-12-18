@@ -21,8 +21,8 @@ const SPEAKER: Record<ChatRole, string> = { assistant: "Ayomide.AI", user: "You"
 /** For spotting suggestions already asked: case, punctuation and extra spaces don't matter. */
 const normalize = (q: string) => q.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
 
-/** Slight alternating tilts for the suggestion stickers. */
-const TILTS = ["-rotate-2", "rotate-1", "-rotate-1", "rotate-2", "-rotate-[1.5deg]", "rotate-[0.5deg]"];
+/** Slight alternating tilts for the suggestion stickers (from sm up; on phones they sit straight). */
+const TILTS = ["sm:-rotate-2", "sm:rotate-1", "sm:-rotate-1", "sm:rotate-2", "sm:-rotate-[1.5deg]", "sm:rotate-[0.5deg]"];
 
 /**
  * Open chat that sits straight on the section background: no frame, just floating bubbles and an input line.
@@ -109,10 +109,14 @@ export default function ChatBox() {
         Always on screen, above the input: the starter questions until the AI answers the visitor's first question,
         then the follow-ups it suggests with each answer. Questions already asked drop out; once all are used, they all return.
         Keyed by text, so each new question pops in (one after another) while unchanged ones stay put.
-        On phones they sit in one row that scrolls sideways, running off the screen edge to show there's more, so
-        the input stays on screen; from sm up they wrap.
+        On phones they sit straight in at most two rows that scroll sideways together, running off the screen edge
+        to show there's more, so the input stays on screen; from sm up they wrap.
       */}
-      <div className="-mx-4 mt-2 flex gap-3 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+      <div
+        className={`-mx-4 mt-2 grid auto-cols-max grid-flow-col justify-start gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 ${
+          suggestions.length > 2 ? "grid-rows-2" : "grid-rows-1"
+        }`}
+      >
         {suggestions.map((s, i) => (
           <button
             key={s}

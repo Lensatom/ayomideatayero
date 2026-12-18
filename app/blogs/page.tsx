@@ -4,6 +4,7 @@ import type { Post } from "@/app/(home)/_helpers/content";
 import { getPublishedPosts } from "@/app/_lib/blog";
 import { Cover, Meta, PostCard } from "@/app/_components/postCard";
 import { Container } from "@/app/_components/ui/container";
+import { ArrowLeftIcon } from "@/app/_components/ui/icons";
 import { TagList } from "@/app/_components/ui/tagList";
 
 export const metadata: Metadata = {
@@ -45,10 +46,19 @@ export default async function BlogsPage() {
     <main className="flex-1 bg-paper py-12 md:py-16">
       <Container>
         <header className="border-b border-ink/10 pb-10">
-          <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Blogs</h1>
-          <p className="mt-4 max-w-xl text-lg text-ink/70">
-            Notes on building software, mostly written so I remember them.
-          </p>
+          {/* The way back sits beside the title, where the eye starts, not at the end of a long list. */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <Link
+              href="/"
+              aria-label="Back home"
+              title="Back home"
+              className="-ml-2 grid size-11 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-ink/5 hover:text-ink sm:size-12"
+            >
+              <ArrowLeftIcon className="size-7 sm:size-8" />
+            </Link>
+            <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Blogs</h1>
+          </div>
+          <p className="mt-4 max-w-xl text-lg text-ink/70">Original articles by Ayomide Atayero</p>
         </header>
 
         {latest ? (
@@ -73,12 +83,6 @@ export default async function BlogsPage() {
         ) : (
           <p className="py-16 text-lg text-ink/60">No posts yet. Check back soon.</p>
         )}
-
-        <div className="mt-20">
-          <Link href="/" className="text-sm font-medium text-ink/70 transition-colors hover:text-ink">
-            ← Back home
-          </Link>
-        </div>
       </Container>
     </main>
   );

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { getPublishedPost, getPublishedPosts } from "@/app/_lib/blog";
 import { Meta } from "@/app/_components/postCard";
 import { Container } from "@/app/_components/ui/container";
+import { ArrowLeftIcon } from "@/app/_components/ui/icons";
 import { TagList } from "@/app/_components/ui/tagList";
 
 /** Cache Components needs at least one param to validate the route; it 404s like any unknown slug. */
@@ -85,8 +86,12 @@ export default function BlogPostPage(props: PageProps<"/blogs/[slug]">) {
     <main className="flex-1 bg-paper py-12 md:py-16">
       <Container>
         <div className="mx-auto mb-10 max-w-3xl">
-          <Link href="/blogs" className="text-sm font-medium text-ink/70 transition-colors hover:text-ink">
-            ← All posts
+          <Link
+            href="/blogs"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink/70 transition-colors hover:text-ink"
+          >
+            <ArrowLeftIcon className="size-4" />
+            All posts
           </Link>
         </div>
         <Suspense fallback={<ArticleSkeleton />}>
