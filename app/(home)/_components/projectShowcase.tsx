@@ -262,7 +262,7 @@ export default function ProjectShowcase({ projects }: { projects: Project[] }) {
               ref={(el) => {
                 itemRefs.current[i] = el;
               }}
-              className={`flex min-h-[55svh] flex-col justify-center transition-opacity duration-500 lg:min-h-[60vh] ${i === active ? "opacity-100" : "opacity-25"
+              className={`flex min-h-[55svh] flex-col justify-center md:min-h-[42svh] transition-opacity duration-500 lg:min-h-[60vh] ${i === active ? "opacity-100" : "opacity-25"
                 }`}
             >
               <span className="text-lg text-gray-500 font-bold">{pad(i + 1)} / {pad(projects.length)}</span>

@@ -18,7 +18,7 @@ const EXTERNAL_LINKS = CONTACT_LINKS;
 
 // At least 44px tall (min-h-11), so the links are easy to tap on phones.
 const linkClass =
-  "inline-flex min-h-11 items-center text-sm font-medium text-ink/70 transition-colors hover:text-ink lg:min-h-0";
+  "inline-flex min-h-11 items-center text-sm font-medium text-ink/70 transition-colors hover:text-ink md:min-h-0";
 
 function Links({ onNavigate }: { onNavigate?: () => void }) {
   return (
@@ -136,7 +136,8 @@ export function SiteHeader() {
           Ayomide
         </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
+        {/* Inline links from tablet width (md) up; the drawer below md. */}
+        <nav aria-label="Main" className="hidden md:block">
           <ul className="flex items-center gap-6">
             <Links />
           </ul>
@@ -148,7 +149,7 @@ export function SiteHeader() {
           aria-expanded={open}
           aria-controls="mobile-nav"
           aria-label="Open menu"
-          className="-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-full text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink lg:hidden"
+          className="-mr-2.5 grid size-11 cursor-pointer place-items-center rounded-full text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink md:hidden"
         >
           <MenuIcon />
         </button>
@@ -158,7 +159,7 @@ export function SiteHeader() {
 
     {/* Mobile menu: a drawer that slides over the page from the right. Kept outside <header>, whose
         backdrop blur and transform would otherwise trap this fixed element inside the bar. */}
-    <div className={`fixed inset-0 z-[60] lg:hidden ${open ? "" : "pointer-events-none"}`} inert={!open}>
+    <div className={`fixed inset-0 z-[60] md:hidden ${open ? "" : "pointer-events-none"}`} inert={!open}>
       <div
         onClick={close}
         className={`absolute inset-0 bg-ink/30 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}

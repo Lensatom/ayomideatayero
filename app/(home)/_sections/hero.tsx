@@ -26,11 +26,11 @@ export function Hero() {
             Software &amp; AI Systems Engineer
           </p>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/80">
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-ink/80 self-center text-center lg:self-auto lg:text-left">
             I work across the stack. On the frontend, I make interfaces that are fast and easy to use. On the backend, I design the APIs and data systems that power them. In AI, I build retrieval pipelines, agents and the evals that keep them grounded.
           </p>
 
-          <div className="mt-10 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
+          <div className="mt-10 flex w-full flex-col gap-4 sm:w-auto sm:flex-row self-center lg:self-auto">
             <Button href="#projects" variant="primary" size="lg">
               View my work →
             </Button>
